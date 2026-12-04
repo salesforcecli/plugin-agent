@@ -98,6 +98,7 @@ sf plugins
 - [`sf agent preview sessions`](#sf-agent-preview-sessions)
 - [`sf agent preview start`](#sf-agent-preview-start)
 - [`sf agent publish authoring-bundle`](#sf-agent-publish-authoring-bundle)
+- [`sf agent test conversation ephemeral`](#sf-agent-test-conversation-ephemeral)
 - [`sf agent test create`](#sf-agent-test-create)
 - [`sf agent test list`](#sf-agent-test-list)
 - [`sf agent test results`](#sf-agent-test-results)
@@ -156,7 +157,7 @@ EXAMPLES
     $ sf agent activate --api-name Resort_Manager --version 2 --target-org my-org
 ```
 
-_See code: [src/commands/agent/activate.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/activate.ts)_
+_See code: [src/commands/agent/activate.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/activate.ts)_
 
 ## `sf agent adl create`
 
@@ -228,7 +229,7 @@ EXAMPLES
       --source-type retriever --retriever-id 0ppXX0000000001
 ```
 
-_See code: [src/commands/agent/adl/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/create.ts)_
+_See code: [src/commands/agent/adl/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/create.ts)_
 
 ## `sf agent adl delete`
 
@@ -259,7 +260,7 @@ EXAMPLES
     $ sf agent adl delete --library-id 1JDSG000007IbWX4A0 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/delete.ts)_
+_See code: [src/commands/agent/adl/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/delete.ts)_
 
 ## `sf agent adl file add`
 
@@ -301,7 +302,7 @@ EXAMPLES
     $ sf agent adl file add -i 1JDSG000007IbWX4A0 --path ./docs/guide.pdf --path ./docs/faq.txt --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/file/add.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/file/add.ts)_
+_See code: [src/commands/agent/adl/file/add.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/file/add.ts)_
 
 ## `sf agent adl file delete`
 
@@ -334,7 +335,7 @@ EXAMPLES
     $ sf agent adl file delete --library-id 1JDSG000007IbWX4A0 --file-id a1B2C3D4E5F6G7H8I9 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/file/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/file/delete.ts)_
+_See code: [src/commands/agent/adl/file/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/file/delete.ts)_
 
 ## `sf agent adl file list`
 
@@ -374,7 +375,7 @@ EXAMPLES
     $ sf agent adl file list --library-id 1JDSG000007IbWX4A0 --target-org myOrg --json
 ```
 
-_See code: [src/commands/agent/adl/file/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/file/list.ts)_
+_See code: [src/commands/agent/adl/file/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/file/list.ts)_
 
 ## `sf agent adl get`
 
@@ -405,7 +406,7 @@ EXAMPLES
     $ sf agent adl get --library-id 1JDSG000007IbWX4A0 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/get.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/get.ts)_
+_See code: [src/commands/agent/adl/get.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/get.ts)_
 
 ## `sf agent adl list`
 
@@ -442,7 +443,7 @@ EXAMPLES
     $ sf agent adl list --target-org myOrg --json
 ```
 
-_See code: [src/commands/agent/adl/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/list.ts)_
+_See code: [src/commands/agent/adl/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/list.ts)_
 
 ## `sf agent adl status`
 
@@ -477,7 +478,7 @@ EXAMPLES
     $ sf agent adl status --library-id 1JDSG000007IbWX4A0 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/status.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/status.ts)_
+_See code: [src/commands/agent/adl/status.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/status.ts)_
 
 ## `sf agent adl update`
 
@@ -532,7 +533,7 @@ EXAMPLES
     $ sf agent adl update --library-id 1JDSG000007IbWX4A0 --restrict-to-public-articles --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/update.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/update.ts)_
+_See code: [src/commands/agent/adl/update.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/update.ts)_
 
 ## `sf agent adl upload`
 
@@ -579,7 +580,7 @@ EXAMPLES
     $ sf agent adl upload --library-id 1JDSG000007IbWX4A0 --file ./docs/guide.pdf --target-org myOrg
 ```
 
-_See code: [src/commands/agent/adl/upload.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/adl/upload.ts)_
+_See code: [src/commands/agent/adl/upload.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/adl/upload.ts)_
 
 ## `sf agent create`
 
@@ -646,7 +647,7 @@ EXAMPLES
     $ sf agent create --name "Resort Manager" --spec specs/resortManagerAgent.yaml --preview
 ```
 
-_See code: [src/commands/agent/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/create.ts)_
+_See code: [src/commands/agent/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/create.ts)_
 
 ## `sf agent deactivate`
 
@@ -687,7 +688,7 @@ EXAMPLES
     $ sf agent deactivate --api-name Resort_Manager --target-org my-org
 ```
 
-_See code: [src/commands/agent/deactivate.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/deactivate.ts)_
+_See code: [src/commands/agent/deactivate.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/deactivate.ts)_
 
 ## `sf agent express-context create`
 
@@ -750,7 +751,7 @@ EXAMPLES
       models, pricing, and specifications." --target-org myOrg
 ```
 
-_See code: [src/commands/agent/express-context/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/create.ts)_
+_See code: [src/commands/agent/express-context/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/create.ts)_
 
 ## `sf agent express-context delete`
 
@@ -790,7 +791,7 @@ EXAMPLES
     $ sf agent express-context delete --library-id 1JDSG000007IbWX4A0 --no-prompt --target-org myOrg
 ```
 
-_See code: [src/commands/agent/express-context/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/delete.ts)_
+_See code: [src/commands/agent/express-context/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/delete.ts)_
 
 ## `sf agent express-context files`
 
@@ -830,7 +831,7 @@ EXAMPLES
     $ sf agent express-context files --library-id 1JDSG000007IbWX4A0 --offset 50 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/express-context/files.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/files.ts)_
+_See code: [src/commands/agent/express-context/files.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/files.ts)_
 
 ## `sf agent express-context get`
 
@@ -862,7 +863,7 @@ EXAMPLES
     $ sf agent express-context get --library-id 1JDSG000007IbWX4A0 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/express-context/get.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/get.ts)_
+_See code: [src/commands/agent/express-context/get.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/get.ts)_
 
 ## `sf agent express-context list`
 
@@ -894,7 +895,7 @@ EXAMPLES
     $ sf agent express-context list --target-org myOrg
 ```
 
-_See code: [src/commands/agent/express-context/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/list.ts)_
+_See code: [src/commands/agent/express-context/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/list.ts)_
 
 ## `sf agent express-context status`
 
@@ -927,7 +928,7 @@ EXAMPLES
     $ sf agent express-context status --library-id 1JDSG000007IbWX4A0 --target-org myOrg
 ```
 
-_See code: [src/commands/agent/express-context/status.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/status.ts)_
+_See code: [src/commands/agent/express-context/status.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/status.ts)_
 
 ## `sf agent express-context upload`
 
@@ -976,7 +977,7 @@ EXAMPLES
       myOrg
 ```
 
-_See code: [src/commands/agent/express-context/upload.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/express-context/upload.ts)_
+_See code: [src/commands/agent/express-context/upload.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/express-context/upload.ts)_
 
 ## `sf agent generate agent-spec`
 
@@ -1083,7 +1084,7 @@ EXAMPLES
     $ sf agent generate agent-spec --tone formal --agent-user resortmanager@myorg.com
 ```
 
-_See code: [src/commands/agent/generate/agent-spec.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/generate/agent-spec.ts)_
+_See code: [src/commands/agent/generate/agent-spec.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/generate/agent-spec.ts)_
 
 ## `sf agent generate authoring-bundle`
 
@@ -1160,7 +1161,7 @@ EXAMPLES
       other-package-dir/main/default --target-org my-dev-org
 ```
 
-_See code: [src/commands/agent/generate/authoring-bundle.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/generate/authoring-bundle.ts)_
+_See code: [src/commands/agent/generate/authoring-bundle.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/generate/authoring-bundle.ts)_
 
 ## `sf agent generate template`
 
@@ -1222,7 +1223,7 @@ EXAMPLES
       my-package --source-org my-scratch-org
 ```
 
-_See code: [src/commands/agent/generate/template.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/generate/template.ts)_
+_See code: [src/commands/agent/generate/template.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/generate/template.ts)_
 
 ## `sf agent generate test-spec`
 
@@ -1311,7 +1312,7 @@ FLAG DESCRIPTIONS
     metadata. 'testing-center' uses AiEvaluationDefinition metadata.
 ```
 
-_See code: [src/commands/agent/generate/test-spec.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/generate/test-spec.ts)_
+_See code: [src/commands/agent/generate/test-spec.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/generate/test-spec.ts)_
 
 ## `sf agent mcp asset afscript`
 
@@ -1380,7 +1381,7 @@ EXAMPLES
       --authoring-bundle My_Agent --subagent order_status --subagent returns
 ```
 
-_See code: [src/commands/agent/mcp/asset/afscript.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/asset/afscript.ts)_
+_See code: [src/commands/agent/mcp/asset/afscript.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/asset/afscript.ts)_
 
 ## `sf agent mcp asset list`
 
@@ -1416,7 +1417,7 @@ EXAMPLES
     $ sf agent mcp asset list --target-org myOrg --mcp-server-id 0XSxx0000000001 --json
 ```
 
-_See code: [src/commands/agent/mcp/asset/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/asset/list.ts)_
+_See code: [src/commands/agent/mcp/asset/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/asset/list.ts)_
 
 ## `sf agent mcp asset replace`
 
@@ -1465,7 +1466,7 @@ EXAMPLES
   cat assets.json | sf agent mcp asset replace --mcp-server-id 0XSxx0000000001 --assets - --target-org myOrg
 ```
 
-_See code: [src/commands/agent/mcp/asset/replace.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/asset/replace.ts)_
+_See code: [src/commands/agent/mcp/asset/replace.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/asset/replace.ts)_
 
 ## `sf agent mcp create`
 
@@ -1513,7 +1514,7 @@ EXAMPLES
   cat secret.txt | sf agent mcp create --name myServer --server-url https://mcp.example.com --auth-type OAUTH --identity-provider myIdp --client-id abc123 --client-secret - --scope "read write" --target-org myOrg
 ```
 
-_See code: [src/commands/agent/mcp/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/create.ts)_
+_See code: [src/commands/agent/mcp/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/create.ts)_
 
 ## `sf agent mcp delete`
 
@@ -1551,7 +1552,7 @@ EXAMPLES
     $ sf agent mcp delete --mcp-server-id 0XSxx0000000001 --target-org myOrg --no-prompt
 ```
 
-_See code: [src/commands/agent/mcp/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/delete.ts)_
+_See code: [src/commands/agent/mcp/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/delete.ts)_
 
 ## `sf agent mcp fetch`
 
@@ -1588,7 +1589,7 @@ EXAMPLES
     $ sf agent mcp fetch --target-org myOrg --mcp-server-id 0XSxx0000000001 --json
 ```
 
-_See code: [src/commands/agent/mcp/fetch.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/fetch.ts)_
+_See code: [src/commands/agent/mcp/fetch.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/fetch.ts)_
 
 ## `sf agent mcp get`
 
@@ -1624,7 +1625,7 @@ EXAMPLES
     $ sf agent mcp get --target-org myOrg --mcp-server-id 0Mx000000000001 --json
 ```
 
-_See code: [src/commands/agent/mcp/get.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/get.ts)_
+_See code: [src/commands/agent/mcp/get.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/get.ts)_
 
 ## `sf agent mcp list`
 
@@ -1666,7 +1667,7 @@ EXAMPLES
     $ sf agent mcp list --target-org myOrg --type EXTERNAL --status ACTIVE --json
 ```
 
-_See code: [src/commands/agent/mcp/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/list.ts)_
+_See code: [src/commands/agent/mcp/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/list.ts)_
 
 ## `sf agent mcp update`
 
@@ -1717,7 +1718,7 @@ EXAMPLES
   cat secret.txt | sf agent mcp update --mcp-server-id 0XSxx0000000001 --server-url https://mcp.example.com --auth-type OAUTH --identity-provider MyIdp --client-id abc --client-secret - --scope "read write" --target-org myOrg --json
 ```
 
-_See code: [src/commands/agent/mcp/update.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/mcp/update.ts)_
+_See code: [src/commands/agent/mcp/update.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/mcp/update.ts)_
 
 ## `sf agent preview`
 
@@ -1833,7 +1834,7 @@ FLAG DESCRIPTIONS
     and a bare name for state variables.
 ```
 
-_See code: [src/commands/agent/preview.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/preview.ts)_
+_See code: [src/commands/agent/preview.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/preview.ts)_
 
 ## `sf agent preview end`
 
@@ -1905,7 +1906,7 @@ EXAMPLES
     $ sf agent preview end --all --target-org <target_org>
 ```
 
-_See code: [src/commands/agent/preview/end.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/preview/end.ts)_
+_See code: [src/commands/agent/preview/end.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/preview/end.ts)_
 
 ## `sf agent preview send`
 
@@ -1963,7 +1964,7 @@ EXAMPLES
     $ sf agent preview send --utterance "what can you help me with?" --authoring-bundle My_Local_Agent
 ```
 
-_See code: [src/commands/agent/preview/send.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/preview/send.ts)_
+_See code: [src/commands/agent/preview/send.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/preview/send.ts)_
 
 ## `sf agent preview sessions`
 
@@ -1996,7 +1997,7 @@ EXAMPLES
     $ sf agent preview sessions
 ```
 
-_See code: [src/commands/agent/preview/sessions.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/preview/sessions.ts)_
+_See code: [src/commands/agent/preview/sessions.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/preview/sessions.ts)_
 
 ## `sf agent preview start`
 
@@ -2105,7 +2106,7 @@ FLAG DESCRIPTIONS
     and a bare name for state variables.
 ```
 
-_See code: [src/commands/agent/preview/start.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/preview/start.ts)_
+_See code: [src/commands/agent/preview/start.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/preview/start.ts)_
 
 ## `sf agent publish authoring-bundle`
 
@@ -2168,7 +2169,76 @@ EXAMPLES
     $ sf agent publish authoring-bundle --api-name MyAuthoringbundle --concise
 ```
 
-_See code: [src/commands/agent/publish/authoring-bundle.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/publish/authoring-bundle.ts)_
+_See code: [src/commands/agent/publish/authoring-bundle.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/publish/authoring-bundle.ts)_
+
+## `sf agent test conversation ephemeral`
+
+Run conversation-level agent tests from a local test spec without saving a test suite in your org.
+
+```
+USAGE
+  $ sf agent test conversation ephemeral -o <value> -s <value> [--json] [--flags-dir <value>] [--api-version <value>] [--result-format
+    json|human|junit|tap] [-d <value>]
+
+FLAGS
+  -d, --output-dir=<value>      Directory to write the agent test results into.
+  -o, --target-org=<value>      (required) Username or alias of the target org. Not required if the `target-org`
+                                configuration variable is already set.
+  -s, --spec=<value>            (required) Path to a conversation-level test spec YAML file.
+      --api-version=<value>     Override the api version used for api requests made by this command
+      --result-format=<option>  [default: human] Format of the agent test run results.
+                                <options: json|human|junit|tap>
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Run conversation-level agent tests from a local test spec without saving a test suite in your org.
+
+  A conversation-level test spec is a YAML file with `testScope: CONVERSATION_LEVEL`. Each test case has a
+  `conversationGoal`, which describes what a simulated user tries to do in a multi-turn conversation with the agent, and
+  the scorers that grade the conversation.
+
+  This command validates the spec locally, runs the test cases against the agent in your org, and waits for the results.
+  Nothing is saved in your org, so you can quickly try new test cases or agent changes.
+
+  Specify the agent in the spec in one of these ways:
+
+  - `subjectName`: the API name of a published agent. The latest version is used unless you also specify
+  `subjectVersion`.
+  - `project`: the `projectId` and `projectVersionId` of an agent you're still building in Agentforce Builder.
+
+  A run can have up to 10 test cases, or more if your org has a higher limit, and up to 30 turns per conversation
+  (`maxTurns`). The command checks the spec's structure before calling your org. A scorer, persona, or limit that the
+  command doesn't recognize produces a warning, and your org makes the final check.
+
+EXAMPLES
+  Run the tests in a spec against an agent in the org with alias "my-org":
+
+    $ sf agent test conversation ephemeral --spec specs/orderAgent-conversation.yaml --target-org my-org
+
+  Run the tests and write JUnit results into the "test-results" directory; useful in continuous integration (CI):
+
+    $ sf agent test conversation ephemeral --spec specs/orderAgent-conversation.yaml --target-org my-org \
+      --result-format junit --output-dir test-results
+
+FLAG DESCRIPTIONS
+  -d, --output-dir=<value>  Directory to write the agent test results into.
+
+    If the agent test run completes, write the results to the specified directory. If the test is still running, the
+    test results aren't written.
+
+  -s, --spec=<value>  Path to a conversation-level test spec YAML file.
+
+    Scorers you can use when running without saving: `task_resolution` (Task Resolution, the default),
+    `acceptance_criteria` (Success Criteria), `topic_sequence_match` (Subagents Assertion), and `action_sequence_match`
+    (Action Assertion). Each scorer except `task_resolution` needs an `expected` value. Personas: `DEFAULT`,
+    `FRUSTRATED`, `DISTRACTED_DAD` (Distracted), and `ACCENT`. You can also use the Testing Center names for a scorer or
+    persona: `success_criteria`, `subagents_assertion`, `action_assertion`, and `DISTRACTED`.
+```
+
+_See code: [src/commands/agent/test/conversation/ephemeral.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/conversation/ephemeral.ts)_
 
 ## `sf agent test create`
 
@@ -2240,7 +2310,7 @@ FLAG DESCRIPTIONS
     metadata. 'testing-center' uses AiEvaluationDefinition metadata.
 ```
 
-_See code: [src/commands/agent/test/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/test/create.ts)_
+_See code: [src/commands/agent/test/create.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/create.ts)_
 
 ## `sf agent test list`
 
@@ -2275,7 +2345,7 @@ EXAMPLES
     $ sf agent test list --target-org my-org
 ```
 
-_See code: [src/commands/agent/test/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/test/list.ts)_
+_See code: [src/commands/agent/test/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/list.ts)_
 
 ## `sf agent test results`
 
@@ -2351,7 +2421,7 @@ FLAG DESCRIPTIONS
     expression when using custom evaluations.
 ```
 
-_See code: [src/commands/agent/test/results.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/test/results.ts)_
+_See code: [src/commands/agent/test/results.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/results.ts)_
 
 ## `sf agent test resume`
 
@@ -2435,7 +2505,7 @@ FLAG DESCRIPTIONS
     expression when using custom evaluations.
 ```
 
-_See code: [src/commands/agent/test/resume.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/test/resume.ts)_
+_See code: [src/commands/agent/test/resume.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/resume.ts)_
 
 ## `sf agent test run`
 
@@ -2519,7 +2589,7 @@ FLAG DESCRIPTIONS
     expression when using custom evaluations.
 ```
 
-_See code: [src/commands/agent/test/run.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/test/run.ts)_
+_See code: [src/commands/agent/test/run.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/run.ts)_
 
 ## `sf agent test run-eval`
 
@@ -2595,7 +2665,7 @@ EXAMPLES
   $ echo '{"tests":[...]}' | sf agent test run-eval --spec --target-org my-org
 ```
 
-_See code: [src/commands/agent/test/run-eval.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/test/run-eval.ts)_
+_See code: [src/commands/agent/test/run-eval.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/test/run-eval.ts)_
 
 ## `sf agent trace delete`
 
@@ -2659,7 +2729,7 @@ EXAMPLES
     $ sf agent trace delete --no-prompt
 ```
 
-_See code: [src/commands/agent/trace/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/trace/delete.ts)_
+_See code: [src/commands/agent/trace/delete.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/trace/delete.ts)_
 
 ## `sf agent trace list`
 
@@ -2729,7 +2799,7 @@ FLAG DESCRIPTIONS
     (2026-04-20T14:00:00.000Z). The "Recorded At" values shown in the table output are valid inputs.
 ```
 
-_See code: [src/commands/agent/trace/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/trace/list.ts)_
+_See code: [src/commands/agent/trace/list.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/trace/list.ts)_
 
 ## `sf agent trace read`
 
@@ -2817,7 +2887,7 @@ EXAMPLES
     $ sf agent trace read --session-id <SESSION_ID> --json
 ```
 
-_See code: [src/commands/agent/trace/read.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/trace/read.ts)_
+_See code: [src/commands/agent/trace/read.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/trace/read.ts)_
 
 ## `sf agent validate authoring-bundle`
 
@@ -2864,6 +2934,6 @@ EXAMPLES
     $ sf agent validate authoring-bundle --api-name MyAuthoringBundle --target-org my-dev-org
 ```
 
-_See code: [src/commands/agent/validate/authoring-bundle.ts](https://github.com/salesforcecli/plugin-agent/blob/2.4.1/src/commands/agent/validate/authoring-bundle.ts)_
+_See code: [src/commands/agent/validate/authoring-bundle.ts](https://github.com/salesforcecli/plugin-agent/blob/2.5.0/src/commands/agent/validate/authoring-bundle.ts)_
 
 <!-- commandsstop -->

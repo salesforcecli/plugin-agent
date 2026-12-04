@@ -1,3 +1,9 @@
+# [2.5.0](https://github.com/salesforcecli/plugin-agent/compare/2.4.1...2.5.0) (2026-12-04)
+
+### Features
+
+- add agent test conversation ephemeral @W-24861403@ ([#520](https://github.com/salesforcecli/plugin-agent/issues/520)) ([4ea1185](https://github.com/salesforcecli/plugin-agent/commit/4ea1185721ef1682063770f5390be742618187f0)), closes [forcedotcom/agents#413](https://github.com/forcedotcom/agents/issues/413) [forcedotcom/agents#401](https://github.com/forcedotcom/agents/issues/401) [forcedotcom/agents#413](https://github.com/forcedotcom/agents/issues/413)
+
 ## [2.4.1](https://github.com/salesforcecli/plugin-agent/compare/2.4.0...2.4.1) (2026-11-25)
 
 ### Bug Fixes
