@@ -1431,10 +1431,10 @@
     "@pnpm/network.ca-file" "^1.0.1"
     config-chain "^1.1.11"
 
-"@salesforce/agents@^2.5.4":
-  version "2.5.4"
-  resolved "https://registry.yarnpkg.com/@salesforce/agents/-/agents-2.5.4.tgz#a9e41880cdefa0821e58fb929afe1f4ae56f3ba7"
-  integrity sha512-zwSmTEXDc6prxvImJ1aycXCnyrJgxuLgp23/hyELzqLI3eyTMblyZNc0+kl8ZaChBYv5xdK47afqboFbmMulFg==
+"@salesforce/agents@^2.7.0":
+  version "2.7.0"
+  resolved "https://registry.yarnpkg.com/@salesforce/agents/-/agents-2.7.0.tgz#cb8919fbb3464f1763ec768e87304d663a3498f9"
+  integrity sha512-RXlgY1t3Xx+3zNaenny7QfYtmXp8yuGd4aL+LmHi0nYlvL83z9ph54ko+flzOws13AvCMl6sizFebXHxgtvHZQ==
   dependencies:
     "@salesforce/core" "^9.0.0"
     "@salesforce/kit" "^4.0.0"

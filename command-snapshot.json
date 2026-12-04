@@ -474,6 +474,14 @@
   },
   {
     "alias": [],
+    "command": "agent:test:conversation:ephemeral",
+    "flagAliases": [],
+    "flagChars": ["d", "o", "s"],
+    "flags": ["api-version", "flags-dir", "json", "output-dir", "result-format", "spec", "target-org"],
+    "plugin": "@salesforce/plugin-agent"
+  },
+  {
+    "alias": [],
     "command": "agent:test:create",
     "flagAliases": [],
     "flagChars": ["o"],
