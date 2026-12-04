@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/AgentTestConversationEphemeralResult",
+  "definitions": {
+    "AgentTestConversationEphemeralResult": {
+      "$ref": "#/definitions/ConversationTestResultsResponse",
+      "description": "The `conversation-tests/ephemeral-run` response: `status` is `Completed` or `Failed`."
+    },
+    "ConversationTestResultsResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "`Completed` or `Failed`."
+        },
+        "errorRepresentation": {
+          "type": "object",
+          "properties": {
+            "errorCode": {
+              "type": "string"
+            },
+            "errorMessage": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "not": {}
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "properties": {
+            "totalNumberOfTestCases": {
+              "type": "number"
+            },
+            "taskResolutionPassPercent": {
+              "type": "number"
+            },
+            "acceptanceCriteriaPassPercent": {
+              "type": "number"
+            }
+          },
+          "description": "Omitted until the run is complete."
+        },
+        "testCases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ConversationTestCaseResult"
+          }
+        }
+      },
+      "required": ["status", "testCases"],
+      "additionalProperties": false,
+      "description": "Body returned by `POST conversation-tests/ephemeral-run`."
+    },
+    "ConversationTestCaseResult": {
+      "type": "object",
+      "properties": {
+        "testNumber": {
+          "type": "number",
+          "description": "The 1-based `number` sent in the request."
+        },
+        "subjectResponse": {
+          "type": "string",
+          "description": "JSON string: the simulated conversation (turns, topics, actions, completion reason)."
+        },
+        "testScorerResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scorerName": {
+                "type": "string"
+              },
+              "scorerResponse": {
+                "type": "string"
+              }
+            },
+            "required": ["scorerName"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["testNumber"],
+      "additionalProperties": false
+    }
+  }
+}
