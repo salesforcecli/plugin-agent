@@ -41,7 +41,7 @@
     "@types/react": "^19.3.3",
     "@types/sinon": "^10.0.20",
     "eslint": "^10.16.0",
-    "eslint-config-salesforce-typescript": "^6.0.2",
+    "eslint-config-salesforce-typescript": "^7.0.13",
     "eslint-plugin-sf-plugin": "^3.0.4",
     "esmock": "^3.0.0",
     "oclif": "^6.0.19",
