@@ -8,8 +8,8 @@
   "o11yUploadEndpoint": "https://794testsite.my.site.com/byolwr/webruntime/log/metrics",
   "productFeatureId": "aJCEE0000007rcH4AQ",
   "dependencies": {
-    "@inquirer/core": "^10.3.2",
-    "@inquirer/prompts": "^7.10.1",
+    "@inquirer/core": "^13.0.0",
+    "@inquirer/prompts": "^9.0.0",
     "@oclif/core": "^5.1.17",
     "@oclif/multi-stage-output": "^1.0.9",
     "@salesforce/agents": "^2.7.0",
