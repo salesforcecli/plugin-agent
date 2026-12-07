@@ -18,7 +18,7 @@
     "@salesforce/sf-plugins-core": "^13.0.14",
     "@salesforce/source-deploy-retrieve": "^13.16.1",
     "@salesforce/types": "1.8.0",
-    "ansis": "^3.17.0",
+    "ansis": "^4.5.0",
     "fast-xml-parser": "^5.12.1",
     "glob": "^15.0.2",
     "ink": "^7.1.1",
