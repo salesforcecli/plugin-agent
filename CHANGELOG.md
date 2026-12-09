@@ -1,3 +1,9 @@
+## [2.5.1](https://github.com/salesforcecli/plugin-agent/compare/2.5.0...2.5.1) (2026-12-09)
+
+### Bug Fixes
+
+- bump dependencies to latest (W-25186085) ([#532](https://github.com/salesforcecli/plugin-agent/issues/532)) ([43edeca](https://github.com/salesforcecli/plugin-agent/commit/43edecab6be3dda5058240d5cbff6523969bf43c)), closes [#497](https://github.com/salesforcecli/plugin-agent/issues/497) [#527](https://github.com/salesforcecli/plugin-agent/issues/527) [#499](https://github.com/salesforcecli/plugin-agent/issues/499) [#498](https://github.com/salesforcecli/plugin-agent/issues/498) [#509](https://github.com/salesforcecli/plugin-agent/issues/509) [#526](https://github.com/salesforcecli/plugin-agent/issues/526) [#524](https://github.com/salesforcecli/plugin-agent/issues/524) [#528](https://github.com/salesforcecli/plugin-agent/issues/528) [#531](https://github.com/salesforcecli/plugin-agent/issues/531) [#530](https://github.com/salesforcecli/plugin-agent/issues/530) [#529](https://github.com/salesforcecli/plugin-agent/issues/529) [#523](https://github.com/salesforcecli/plugin-agent/issues/523) [#513](https://github.com/salesforcecli/plugin-agent/issues/513) [#512](https://github.com/salesforcecli/plugin-agent/issues/512) [#508](https://github.com/salesforcecli/plugin-agent/issues/508) [#506](https://github.com/salesforcecli/plugin-agent/issues/506) [#487](https://github.com/salesforcecli/plugin-agent/issues/487) [#485](https://github.com/salesforcecli/plugin-agent/issues/485)
+
 # [2.5.0](https://github.com/salesforcecli/plugin-agent/compare/2.4.1...2.5.0) (2026-12-04)
 
 ### Features
