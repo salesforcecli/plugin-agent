@@ -1,3 +1,9 @@
+## [2.5.3](https://github.com/salesforcecli/plugin-agent/compare/2.5.2...2.5.3) (2026-12-11)
+
+### Bug Fixes
+
+- **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#530](https://github.com/salesforcecli/plugin-agent/issues/530)) ([c567f08](https://github.com/salesforcecli/plugin-agent/commit/c567f08752fb68d7903c6a8acee9971fd1cdb91e)), closes [#203](https://github.com/salesforcecli/plugin-agent/issues/203) [#204](https://github.com/salesforcecli/plugin-agent/issues/204) [#171](https://github.com/salesforcecli/plugin-agent/issues/171) [#188](https://github.com/salesforcecli/plugin-agent/issues/188) [#190](https://github.com/salesforcecli/plugin-agent/issues/190) [#187](https://github.com/salesforcecli/plugin-agent/issues/187) [#203](https://github.com/salesforcecli/plugin-agent/issues/203)
+
 ## [2.5.2](https://github.com/salesforcecli/plugin-agent/compare/2.5.1...2.5.2) (2026-12-11)
 
 ### Bug Fixes
