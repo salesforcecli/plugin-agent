@@ -4,6 +4,11 @@ updates:
     directory: '/'
     schedule:
       interval: 'daily'
+    # Dependabot applies a 3-day cooldown by default; skip it for
+    # @salesforce/agents so new releases are picked up on the next daily run.
+    cooldown:
+      exclude:
+        - '@salesforce/agents'
     versioning-strategy: 'increase'
     labels:
       - 'dependencies'
