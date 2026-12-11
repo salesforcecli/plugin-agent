@@ -1,3 +1,9 @@
+## [2.5.2](https://github.com/salesforcecli/plugin-agent/compare/2.5.1...2.5.2) (2026-12-11)
+
+### Bug Fixes
+
+- **deps:** bump ws from 8.21.0 to 8.23.1 ([#531](https://github.com/salesforcecli/plugin-agent/issues/531)) ([0469317](https://github.com/salesforcecli/plugin-agent/commit/0469317782bd3ce448eaf395704e0ebdb64cb604)), closes [#2355](https://github.com/salesforcecli/plugin-agent/issues/2355) [#2358](https://github.com/salesforcecli/plugin-agent/issues/2358) [#2359](https://github.com/salesforcecli/plugin-agent/issues/2359) [#2367](https://github.com/salesforcecli/plugin-agent/issues/2367) [#2368](https://github.com/salesforcecli/plugin-agent/issues/2368) [#2367](https://github.com/salesforcecli/plugin-agent/issues/2367) [#2364](https://github.com/salesforcecli/plugin-agent/issues/2364) [#2363](https://github.com/salesforcecli/plugin-agent/issues/2363) [#2359](https://github.com/salesforcecli/plugin-agent/issues/2359) [#2358](https://github.com/salesforcecli/plugin-agent/issues/2358) [#2355](https://github.com/salesforcecli/plugin-agent/issues/2355) [#2356](https://github.com/salesforcecli/plugin-agent/issues/2356)
+
 ## [2.5.1](https://github.com/salesforcecli/plugin-agent/compare/2.5.0...2.5.1) (2026-12-09)
 
 ### Bug Fixes
