@@ -110,6 +110,17 @@ describe('conversationTestRun', () => {
         emitWarning.restore();
       }
     });
+
+    it('accepts a spec without an agent, with test case ids, when agentOptional is set', async () => {
+      const yaml = CLT_YAML.replace('subjectName: Order_Agent\n', '').replace(
+        '  - conversationGoal',
+        '  - id: 1wcA\n    conversationGoal'
+      );
+      expect((await expectError(readConversationSpec(writeSpec(yaml)))).name).to.equal('InvalidSpecError');
+      const result = await readConversationSpec(writeSpec(yaml), { target: 'saved', agentOptional: true });
+      expect(result.subjectName).to.equal(undefined);
+      expect(result.testCases[0].id).to.equal('1wcA');
+    });
   });
 
   describe('resolveConversationAgent', () => {

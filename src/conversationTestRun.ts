@@ -20,6 +20,7 @@ import { Messages, Org, SfError } from '@salesforce/core';
 import {
   type AgentforceStudioTestCaseResult,
   type AgentforceStudioTestResultsResponse,
+  type CltRunTarget,
   type CltTestSpec,
   type ConversationTestResultsResponse,
   isCltSpec,
@@ -32,10 +33,17 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('@salesforce/plugin-agent', 'agent.test.conversation.ephemeral');
 
 /**
- * Reads a conversation-level test spec from a YAML file and validates it for a run without saving.
+ * Reads a conversation-level test spec from a YAML file and validates it, by default for a run without saving.
  * Exit code 2 when the file can't be read, 1 when it isn't a valid conversation-level spec.
+ *
+ * @param options.target - What the spec is validated for. Default: `ephemeral`.
+ * @param options.agentOptional - Accept a spec without `subjectName` or `project`, such as one that updates a
+ * saved suite, which already has its agent.
  */
-export async function readConversationSpec(specPath: string): Promise<CltTestSpec> {
+export async function readConversationSpec(
+  specPath: string,
+  options: { target?: CltRunTarget; agentOptional?: boolean } = {}
+): Promise<CltTestSpec> {
   let content: string;
   try {
     content = await readFile(specPath, 'utf-8');
@@ -54,7 +62,7 @@ export async function readConversationSpec(specPath: string): Promise<CltTestSpe
     throw messages.createError('error.specNotConversationLevel', [specPath]);
   }
   try {
-    validateCltSpec(spec, { target: 'ephemeral' });
+    validateCltSpec(spec, { target: options.target ?? 'ephemeral', agentOptional: options.agentOptional });
   } catch (e) {
     throw messages.createError('error.invalidSpec', [specPath, SfError.wrap(e).message]);
   }
@@ -153,4 +161,4 @@ export function hasExecutionErrors(results: ConversationTestResultsResponse): bo
   );
 }
 
-const escapeSoql = (value: string): string => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+export const escapeSoql = (value: string): string => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");

@@ -1,0 +1,240 @@
+/*
+ * Copyright 2026, Salesforce, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-explicit-any */
+
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect } from 'chai';
+import sinon from 'sinon';
+import esmock from 'esmock';
+import { SfCommand, stubSfCommandUx } from '@salesforce/sf-plugins-core';
+import { TestContext, MockTestOrgData } from '@salesforce/core/testSetup';
+
+const SAVED = {
+  testSuiteId: '1wbA',
+  testCases: [
+    { testCaseId: '1wcA', conversationGoal: 'Cancel my order', expectedActions: '["Cancel_Order"]' },
+    { testCaseId: '1wcB', conversationGoal: 'Where is my order?' },
+  ],
+};
+
+// Keeps 1wcA with a new expected action list, drops 1wcB, and adds a test case.
+const SPEC = `name: Orders
+testScope: CONVERSATION_LEVEL
+testCases:
+  - id: 1wcA
+    conversationGoal: Cancel my order
+    scorers:
+      - name: task_resolution
+      - name: action_sequence_match
+        expected: '["Cancel_Order","Issue_Refund"]'
+  - conversationGoal: Return my order
+`;
+
+const RESULTS = [
+  { changeType: 'UPDATE', testCaseId: '1wcA', status: 'SUCCESS' },
+  { changeType: 'ADD', testCaseId: '1wcN', status: 'SUCCESS' },
+  { changeType: 'DELETE', testCaseId: '1wcB', status: 'SUCCESS' },
+];
+
+describe('agent test conversation update', () => {
+  const $$ = new TestContext();
+  let testOrg: MockTestOrgData;
+  let tmpDir: string;
+  let specFile: string;
+  let uxStubs: ReturnType<typeof stubSfCommandUx>;
+  let confirmStub: sinon.SinonStub;
+  let getTestCasesStub: sinon.SinonStub;
+  let patchTestCasesStub: sinon.SinonStub;
+  let listTestSuitesStub: sinon.SinonStub;
+  let resolveAgentSelectionStub: sinon.SinonStub;
+  let AgentTestConversationUpdate: any;
+
+  beforeEach(async () => {
+    testOrg = new MockTestOrgData();
+    await $$.stubAuths(testOrg);
+    uxStubs = stubSfCommandUx($$.SANDBOX);
+    confirmStub = $$.SANDBOX.stub(SfCommand.prototype, 'confirm').resolves(true);
+    tmpDir = mkdtempSync(join(tmpdir(), 'clt-update-'));
+    specFile = join(tmpDir, 'spec.yaml');
+    writeFileSync(specFile, SPEC, 'utf-8');
+
+    getTestCasesStub = $$.SANDBOX.stub().resolves(SAVED);
+    patchTestCasesStub = $$.SANDBOX.stub().resolves({ testSuiteId: '1wbA', results: RESULTS });
+    listTestSuitesStub = $$.SANDBOX.stub().resolves([{ testSuiteId: '1wbA', name: 'Orders' }]);
+    resolveAgentSelectionStub = $$.SANDBOX.stub().resolves({ agentId: '0XxA' });
+
+    // Partial mocks: the real spec reader and diffCltSpecWithSavedSuite run.
+    const mod = await esmock('../../../../../src/commands/agent/test/conversation/update.js', {
+      '@salesforce/agents': {
+        ConversationTester: class {
+          public getTestCases = getTestCasesStub;
+          public patchTestCases = patchTestCasesStub;
+          public listTestSuites = listTestSuitesStub;
+        },
+      },
+      '../../../../../src/conversationSuite.js': { resolveAgentSelection: resolveAgentSelectionStub },
+    });
+    AgentTestConversationUpdate = mod.default;
+  });
+
+  afterEach(() => {
+    $$.restore();
+    rmSync(tmpDir, { recursive: true, force: true });
+    process.exitCode = undefined;
+  });
+
+  const run = (...args: string[]): Promise<any> =>
+    AgentTestConversationUpdate.run([
+      '--suite-id',
+      '1wbA',
+      '--spec',
+      specFile,
+      ...args,
+      '--target-org',
+      testOrg.username,
+    ]);
+
+  const expectError = async (promise: Promise<unknown>): Promise<any> => {
+    try {
+      await promise;
+    } catch (e) {
+      return e;
+    }
+    expect.fail('expected the command to throw');
+  };
+
+  it('sends only the changes, after confirming', async () => {
+    const result = await run();
+
+    expect(confirmStub.firstCall.args[0].message).to.include('1wbA');
+    expect(patchTestCasesStub.firstCall.args).to.deep.equal([
+      '1wbA',
+      [
+        { changeType: 'UPDATE', testCaseId: '1wcA', testCase: { expectedActions: '["Cancel_Order","Issue_Refund"]' } },
+        { changeType: 'ADD', testCase: { conversationGoal: 'Return my order' } },
+        { changeType: 'DELETE', testCaseId: '1wcB' },
+      ],
+    ]);
+    expect(result).to.include({ suiteId: '1wbA', preview: false, added: 1, updated: 1, deleted: 1 });
+    expect(result.changes[0]).to.deep.include({ fields: ['scorers.action_sequence_match'], status: 'SUCCESS' });
+    expect(result.changes[1]).to.include({ changeType: 'ADD', testCaseId: '1wcN', testCaseNumber: 2 });
+    expect(process.exitCode).to.equal(undefined);
+  });
+
+  it('names the suite when the spec names its agent', async () => {
+    writeFileSync(specFile, SPEC.replace('testScope', 'subjectName: Order_Agent\ntestScope'), 'utf-8');
+    await run('--no-prompt');
+    expect(resolveAgentSelectionStub.firstCall.args[1]).to.deep.equal({ apiName: 'Order_Agent' });
+    expect(uxStubs.log.args.flat().join('\n')).to.include('"Orders" (1wbA)');
+  });
+
+  it('shows the changes without sending them with --preview', async () => {
+    const result = await run('--preview');
+
+    expect(patchTestCasesStub.called).to.be.false;
+    expect(confirmStub.called).to.be.false;
+    expect(result).to.include({ preview: true, added: 1, updated: 1, deleted: 1 });
+    expect(result.changes.every((change: any) => change.status === undefined)).to.be.true;
+    const table = uxStubs.table.firstCall.firstArg;
+    expect(table.columns.map((column: any) => column.name)).to.include('Fields');
+    expect(table.data[0]).to.include({ change: 'Update', id: '1wcA', fields: 'scorers.action_sequence_match' });
+  });
+
+  it("doesn't send anything when the suite already matches", async () => {
+    getTestCasesStub.resolves({
+      testSuiteId: '1wbA',
+      testCases: [
+        { testCaseId: '1wcA', conversationGoal: 'Cancel my order', expectedActions: '["Cancel_Order","Issue_Refund"]' },
+      ],
+    });
+    writeFileSync(specFile, SPEC.replace('  - conversationGoal: Return my order\n', ''), 'utf-8');
+    const result = await run();
+    expect(result).to.deep.equal({ suiteId: '1wbA', preview: false, added: 0, updated: 0, deleted: 0, changes: [] });
+    expect(confirmStub.called).to.be.false;
+    expect(patchTestCasesStub.called).to.be.false;
+  });
+
+  it("doesn't send anything when not confirmed (exit 1)", async () => {
+    confirmStub.resolves(false);
+    expect(await expectError(run())).to.include({ name: 'Aborted', exitCode: 1 });
+    expect(patchTestCasesStub.called).to.be.false;
+  });
+
+  it('requires --no-prompt with --json (exit 1)', async () => {
+    expect(await expectError(run('--json'))).to.include({ name: 'NoPromptRequired', exitCode: 1 });
+    expect(patchTestCasesStub.called).to.be.false;
+  });
+
+  it("rejects an id that isn't in the suite (exit 1)", async () => {
+    writeFileSync(specFile, SPEC.replace('id: 1wcA', 'id: 1wcZ'), 'utf-8');
+    const err = await expectError(run('--no-prompt'));
+    expect(err).to.include({ name: 'InvalidTestCaseId', exitCode: 1 });
+    expect(err.message).to.include('1wcZ');
+    expect(patchTestCasesStub.called).to.be.false;
+  });
+
+  it('reports an invalid spec without calling the org', async () => {
+    writeFileSync(specFile, 'name: Orders\ntestScope: CONVERSATION_LEVEL\ntestCases: []\n', 'utf-8');
+    const err = await expectError(run('--no-prompt'));
+    expect(err.exitCode).to.equal(1);
+    expect(getTestCasesStub.called).to.be.false;
+  });
+
+  it('sets exit code 1 and lists the changes that failed', async () => {
+    patchTestCasesStub.resolves({
+      testSuiteId: '1wbA',
+      results: [RESULTS[0], { changeType: 'ADD', status: 'FAILED', message: 'Goal is too long' }],
+    });
+    const result = await run('--no-prompt');
+
+    expect(result).to.include({ added: 0, updated: 1, deleted: 0 });
+    expect(result.changes[1]).to.include({ status: 'FAILED', message: 'Goal is too long' });
+    // The org didn't report on the DELETE.
+    expect(result.changes[2].status).to.equal('FAILED');
+    expect(result.changes[2].message).to.be.a('string').and.not.empty;
+    expect(process.exitCode).to.equal(1);
+    expect(uxStubs.warn.calledOnce).to.be.true;
+    const table = uxStubs.table.firstCall.firstArg;
+    expect(table.data).to.have.length(2);
+    expect(table.columns.map((column: any) => column.name)).to.include('Message');
+  });
+
+  it('reports an org without expected-value support as ExpectedValuesNotSupported (exit 1)', async () => {
+    patchTestCasesStub.rejects(
+      Object.assign(new Error('Unrecognized field "expectedActions" (class TestCaseInput)'), {
+        name: 'JSON_PARSER_ERROR',
+      })
+    );
+    const err = await expectError(run('--no-prompt'));
+    expect(err).to.include({ name: 'ExpectedValuesNotSupported', exitCode: 1 });
+    expect(err.message).to.include('expectedActions');
+  });
+
+  it('reports a rejected request as UpdateRejected (exit 1)', async () => {
+    patchTestCasesStub.rejects(Object.assign(new Error('conversationGoal is required'), { name: 'BAD_REQUEST' }));
+    const err = await expectError(run('--no-prompt'));
+    expect(err).to.include({ name: 'UpdateRejected', exitCode: 1 });
+    expect(err.message).to.include('conversationGoal is required');
+  });
+
+  it('reports a server failure as OperationFailed (exit 4)', async () => {
+    patchTestCasesStub.rejects(new Error('socket hang up'));
+    expect(await expectError(run('--no-prompt'))).to.include({ name: 'OperationFailed', exitCode: 4 });
+  });
+});
