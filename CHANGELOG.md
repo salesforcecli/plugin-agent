@@ -1,3 +1,5 @@
+## [2.5.4](https://github.com/salesforcecli/plugin-agent/compare/2.5.3...2.5.4) (2026-12-17)
+
 ## [2.5.3](https://github.com/salesforcecli/plugin-agent/compare/2.5.2...2.5.3) (2026-12-11)
 
 ### Bug Fixes
