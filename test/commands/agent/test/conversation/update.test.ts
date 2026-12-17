@@ -137,6 +137,23 @@ describe('agent test conversation update', () => {
     expect(process.exitCode).to.equal(undefined);
   });
 
+  it('warns about scorer changes it cannot make', async () => {
+    getTestCasesStub.resolves({
+      ...SAVED,
+      scorers: [
+        { name: 'task_resolution', scorerType: 'OOTB' },
+        { name: 'action_sequence_match', scorerType: 'OOTB' },
+      ],
+    });
+    // The added test case leaves out task_resolution.
+    await run('--preview');
+
+    expect(uxStubs.warn.calledOnce).to.be.true;
+    const warning = String(uxStubs.warn.firstCall.firstArg);
+    expect(warning).to.include('Test case 2 leaves out task_resolution');
+    expect(warning).to.not.include('Test case 1');
+  });
+
   it('names the suite when the spec names its agent', async () => {
     writeFileSync(specFile, SPEC.replace('testScope', 'subjectName: Order_Agent\ntestScope'), 'utf-8');
     await run('--no-prompt');

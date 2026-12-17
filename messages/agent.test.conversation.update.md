@@ -12,7 +12,7 @@ Compares the test cases in the spec with the test cases in the saved suite, and 
 
 Start from a spec that you retrieved with "agent test conversation retrieve". The command displays the changes and asks you to confirm before it applies them. Use --preview to only display the changes.
 
-The command compares each test case's `conversationGoal`, `contextVariables`, and `connections`, and the `expected` values of the `acceptance_criteria`, `topic_sequence_match`, and `action_sequence_match` scorers. Removing one of those scorers or a context variable from a test case clears its value. The suite's scorers are set for the whole suite, so adding or removing other scorers in the spec doesn't change them. The spec doesn't need `subjectName`; when it has it, messages show the suite's name.
+The command compares each test case's `conversationGoal`, `contextVariables`, and `connections`, and the `expected` values of the `acceptance_criteria`, `topic_sequence_match`, and `action_sequence_match` scorers. Removing one of those scorers or a context variable from a test case clears its value. The suite's scorers are set for the whole suite, so adding or removing other scorers in the spec doesn't change them; the command warns about those changes. The spec doesn't need `subjectName`; when it has it, messages show the suite's name.
 
 # flags.suite-id.summary
 
@@ -63,6 +63,19 @@ Updated conversation-level test suite %s: added %s, updated %s, and deleted %s t
 # warn.changesFailed
 
 The org rejected %s test case changes. The other changes were applied.
+
+# warn.scorersIgnored
+
+The suite's scorers are set for the whole suite, so these scorer changes in %s aren't made:
+%s
+
+# warn.scorersIgnored.added
+
+- Test case %s adds %s, which the suite doesn't have.
+
+# warn.scorersIgnored.removed
+
+- Test case %s leaves out %s, which still runs on every test case.
 
 # noResult
 

@@ -115,6 +115,9 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     const saved = await getSavedSuite(tester, suiteId);
     const diff = diffCltSpecWithSavedSuite(spec, saved);
     checkIds(diff, flags.spec, suiteId);
+    if (diff.ignoredScorers.length > 0) {
+      this.warn(ignoredScorersWarning(diff, flags.spec));
+    }
 
     const planned = diff.changes.map(toChange);
     const counts = count(planned);
@@ -232,6 +235,17 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     });
   }
 }
+
+/** Lists the scorer changes the spec makes that can't be applied per test case. */
+const ignoredScorersWarning = (diff: CltSuiteDiff, specPath: string): string =>
+  messages.getMessage('warn.scorersIgnored', [
+    specPath,
+    diff.ignoredScorers
+      .map(({ testCaseNumber, name, reason }) =>
+        messages.getMessage(`warn.scorersIgnored.${reason}`, [testCaseNumber, name])
+      )
+      .join('\n'),
+  ]);
 
 /** Exit code 1 when a test case's `id` isn't in the suite, or repeats an earlier test case's `id`. */
 const checkIds = (diff: CltSuiteDiff, specPath: string, suiteId: string): void => {
