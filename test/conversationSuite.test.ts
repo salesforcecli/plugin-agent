@@ -27,6 +27,7 @@ import {
   resolveAgentSelection,
   sameId,
   suiteLabel,
+  requirePromptable,
   toSuiteError,
 } from '../src/conversationSuite.js';
 
@@ -99,11 +100,25 @@ describe('conversationSuite', () => {
       toSuiteError(e, '1wbA', (reason) => `Failed to get the conversation-level test suite: ${reason}`);
 
     it('maps a missing suite and an invalid ID to SuiteNotFound (exit 2)', () => {
-      expect(map(apiError('NOT_FOUND', 'Test suite not found'))).to.include({ name: 'SuiteNotFound', exitCode: 2 });
+      expect(map(apiError('NOT_FOUND', 'Test suite not found for workbook: 1wbA'))).to.include({
+        name: 'SuiteNotFound',
+        exitCode: 2,
+      });
       expect(map(apiError('BAD_REQUEST', 'Invalid testSuiteId format'))).to.include({
         name: 'SuiteNotFound',
         exitCode: 2,
       });
+    });
+
+    it("doesn't treat other 'not found' or 'invalid' messages as a missing suite", () => {
+      for (const message of [
+        'Invalid field id',
+        'No cell found for test case 1wcA',
+        'Context variable X does not exist',
+        "'agentId' and 'agentVersionId' must both be provided together",
+      ]) {
+        expect(map(apiError('BAD_REQUEST', message)), message).to.include({ name: 'OperationFailed', exitCode: 4 });
+      }
     });
 
     it('maps a suite that is not conversation-level to SuiteNotConversationLevel (exit 2)', () => {
@@ -132,6 +147,14 @@ describe('conversationSuite', () => {
     expect(isOrgRejection(SfError.wrap(apiError('INTERNAL_SERVER_ERROR', 'x')))).to.be.false;
     expect(isOrgRejection(SfError.wrap(apiError('ERROR_HTTP_503', 'x')))).to.be.false;
     expect(isOrgRejection(SfError.wrap(new Error('socket hang up')))).to.be.false;
+  });
+
+  it('requirePromptable requires --no-prompt with --json (exit 1)', () => {
+    expect(() => requirePromptable({ jsonEnabled: () => true }, false))
+      .to.throw()
+      .with.property('exitCode', 1);
+    requirePromptable({ jsonEnabled: () => true }, true);
+    requirePromptable({ jsonEnabled: () => false }, false);
   });
 
   it('getSavedSuite maps errors', async () => {

@@ -88,9 +88,10 @@ describe('agent test conversation delete', () => {
     expect(deleteTestSuiteStub.called).to.be.false;
   });
 
-  it('requires --no-prompt with --json (exit 1)', async () => {
+  it('requires --no-prompt with --json (exit 1), before calling the org', async () => {
     const err = await expectError(run('--json'));
     expect(err).to.include({ name: 'NoPromptRequired', exitCode: 1 });
+    expect(getTestCasesStub.called).to.be.false;
     expect(deleteTestSuiteStub.called).to.be.false;
   });
 

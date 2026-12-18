@@ -193,9 +193,41 @@ describe('agent test conversation update', () => {
     expect(patchTestCasesStub.called).to.be.false;
   });
 
-  it('requires --no-prompt with --json (exit 1)', async () => {
+  it('requires --no-prompt with --json (exit 1), before calling the org', async () => {
     expect(await expectError(run('--json'))).to.include({ name: 'NoPromptRequired', exitCode: 1 });
+    expect(getTestCasesStub.called).to.be.false;
     expect(patchTestCasesStub.called).to.be.false;
+  });
+
+  it('previews with --json and without --no-prompt', async () => {
+    expect(await run('--json', '--preview')).to.include({ preview: true });
+  });
+
+  it('warns when every saved test case would be deleted', async () => {
+    // A spec without ids, such as one written by hand.
+    writeFileSync(
+      specFile,
+      'name: Orders\ntestScope: CONVERSATION_LEVEL\ntestCases:\n  - conversationGoal: Cancel my order\n  - conversationGoal: Return my order\n',
+      'utf-8'
+    );
+    const result = await run('--preview');
+    expect(result).to.include({ added: 2, deleted: 2 });
+    expect(
+      uxStubs.warn
+        .getCalls()
+        .map((call) => String(call.firstArg))
+        .join('\n')
+    ).to.include('All 2 test cases in the suite will be deleted');
+  });
+
+  it("doesn't warn when some saved test cases are kept", async () => {
+    await run('--preview');
+    expect(
+      uxStubs.warn
+        .getCalls()
+        .map((call) => String(call.firstArg))
+        .join('\n')
+    ).to.not.include('will be deleted');
   });
 
   it("rejects an id that isn't in the suite (exit 1)", async () => {
@@ -232,6 +264,21 @@ describe('agent test conversation update', () => {
     expect(table.columns.map((column: any) => column.name)).to.include('Message');
   });
 
+  it("counts a result for a different change as failed, so it isn't reported as made", async () => {
+    patchTestCasesStub.resolves({
+      testSuiteId: '1wbA',
+      // The DELETE's result names another test case, and the UPDATE and ADD results are swapped.
+      results: [RESULTS[1], RESULTS[0], { changeType: 'DELETE', testCaseId: '1wcZ', status: 'SUCCESS' }],
+    });
+    const result = await run('--no-prompt');
+
+    expect(result).to.include({ added: 0, updated: 0, deleted: 0 });
+    expect(result.changes.every((change: any) => change.status === 'FAILED')).to.be.true;
+    expect(result.changes[0].message).to.include('different change');
+    expect(result.changes[1].testCaseId).to.be.undefined;
+    expect(process.exitCode).to.equal(1);
+  });
+
   it('reports an org without expected-value support as ExpectedValuesNotSupported (exit 1)', async () => {
     patchTestCasesStub.rejects(
       Object.assign(new Error('Unrecognized field "expectedActions" (class TestCaseInput)'), {
@@ -248,6 +295,27 @@ describe('agent test conversation update', () => {
     const err = await expectError(run('--no-prompt'));
     expect(err).to.include({ name: 'UpdateRejected', exitCode: 1 });
     expect(err.message).to.include('conversationGoal is required');
+  });
+
+  it("reports Core's all-or-nothing 400 as UpdateRejected (exit 1) with its message, not as a missing suite", async () => {
+    const message =
+      "changes[0] (UPDATE 1wcA): Test case 1wcA does not belong to the specified test suite.; changes[1] (ADD new): Test suite has no context variable 'X'.; No changes were applied.";
+    patchTestCasesStub.rejects(Object.assign(new Error(message), { name: 'BAD_REQUEST' }));
+    const err = await expectError(run('--no-prompt'));
+    expect(err).to.include({ name: 'UpdateRejected', exitCode: 1 });
+    expect(err.message).to.include(message);
+  });
+
+  it('reports a NOT_FOUND from the update as UpdateRejected (exit 1), since the suite was just read', async () => {
+    patchTestCasesStub.rejects(Object.assign(new Error('Test case 1wcA not found'), { name: 'NOT_FOUND' }));
+    expect(await expectError(run('--no-prompt'))).to.include({ name: 'UpdateRejected', exitCode: 1 });
+  });
+
+  it('reports an org without the update endpoint as NotSupported (exit 4)', async () => {
+    patchTestCasesStub.rejects(
+      Object.assign(new Error('The requested resource does not exist'), { name: 'NOT_FOUND' })
+    );
+    expect(await expectError(run('--no-prompt'))).to.include({ name: 'NotSupported', exitCode: 4 });
   });
 
   it('reports a server failure as OperationFailed (exit 4)', async () => {

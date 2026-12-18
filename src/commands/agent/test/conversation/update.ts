@@ -30,7 +30,10 @@ import {
   findSuiteName,
   getSavedSuite,
   isOrgRejection,
+  isUnsupported,
+  requirePromptable,
   resolveAgentSelection,
+  sameId,
   suiteLabel,
   toSuiteError,
 } from '../../../../conversationSuite.js';
@@ -110,6 +113,9 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     const org = flags['target-org'];
     const suiteId = flags['suite-id'];
     const spec = await readConversationSpec(flags.spec, { target: 'saved', agentOptional: true });
+    if (!flags.preview) {
+      requirePromptable(this, flags['no-prompt']);
+    }
     const tester = new ConversationTester(org.getConnection(flags['api-version']));
 
     const saved = await getSavedSuite(tester, suiteId);
@@ -121,6 +127,9 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
 
     const planned = diff.changes.map(toChange);
     const counts = count(planned);
+    if (saved.testCases.length > 0 && counts.deleted === saved.testCases.length) {
+      this.warn(messages.getMessage('warn.deletesAll', [saved.testCases.length, flags.spec, suiteId]));
+    }
     if (planned.length === 0) {
       this.log(messages.getMessage('info.upToDate', [suiteId, flags.spec]));
       return { suiteId, preview: flags.preview ?? false, ...counts, changes: [] };
@@ -203,13 +212,13 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
           wrapped
         );
       }
-      const suiteError = toSuiteError(wrapped, suiteId, (reason) =>
-        messages.getMessage('error.updateFailed', [reason])
-      );
-      if (suiteError.exitCode === 4 && suiteError.name === 'OperationFailed' && isOrgRejection(wrapped)) {
+      // The suite was just read, so a rejection here is about the changes, even when its message says "not found" or
+      // "does not belong to". Core rejects the whole request with one 400 that lists every bad change; show it as is.
+      if (isOrgRejection(wrapped) && !isUnsupported(wrapped)) {
         throw new SfError(messages.getMessage('error.rejected', [wrapped.message]), 'UpdateRejected', [], 1, wrapped);
       }
-      throw suiteError;
+      // A server or network failure, or an org without the endpoint.
+      throw toSuiteError(wrapped, suiteId, (reason) => messages.getMessage('error.updateFailed', [reason]));
     }
   }
 
@@ -277,16 +286,30 @@ const toChange = ({
   fields,
 });
 
-/** A change the org didn't report on is counted as failed: the org doesn't say it was made. */
+/**
+ * Pairs a change with the result at its position: the org returns one result per change, in request order. A
+ * change without a matching result (same change type and, for an UPDATE or DELETE, the same test case) is counted
+ * as failed, since the org doesn't say it was made.
+ */
 const withResult = (
   change: AgentTestConversationUpdateChange,
   result: ConversationTestCaseChangeResult | undefined
-): AgentTestConversationUpdateChange => ({
-  ...change,
-  ...(result?.testCaseId && !change.testCaseId ? { testCaseId: result.testCaseId } : {}),
-  status: result?.status === 'SUCCESS' ? 'SUCCESS' : 'FAILED',
-  ...(result?.message ? { message: result.message } : result ? {} : { message: messages.getMessage('noResult') }),
-});
+): AgentTestConversationUpdateChange => {
+  if (!result || !matches(change, result)) {
+    return { ...change, status: 'FAILED', message: messages.getMessage(result ? 'resultMismatch' : 'noResult') };
+  }
+  return {
+    ...change,
+    ...(result.testCaseId && !change.testCaseId ? { testCaseId: result.testCaseId } : {}),
+    status: result.status === 'SUCCESS' ? 'SUCCESS' : 'FAILED',
+    ...(result.message ? { message: result.message } : {}),
+  };
+};
+
+const matches = (change: AgentTestConversationUpdateChange, result: ConversationTestCaseChangeResult): boolean =>
+  result.changeType === change.changeType &&
+  (change.testCaseId === undefined ||
+    (result.testCaseId !== undefined && sameId(result.testCaseId, change.testCaseId)));
 
 const count = (
   changes: AgentTestConversationUpdateChange[]

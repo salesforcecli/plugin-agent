@@ -17,7 +17,7 @@
 import { SfCommand, Flags, toHelpSection } from '@salesforce/sf-plugins-core';
 import { EnvironmentVariable, Messages, SfError } from '@salesforce/core';
 import { ConversationTester } from '@salesforce/agents';
-import { confirmChange, getSavedSuite, suiteLabel } from '../../../../conversationSuite.js';
+import { confirmChange, getSavedSuite, requirePromptable, suiteLabel } from '../../../../conversationSuite.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('@salesforce/plugin-agent', 'agent.test.conversation.delete');
@@ -57,6 +57,7 @@ export default class AgentTestConversationDelete extends SfCommand<AgentTestConv
   public async run(): Promise<AgentTestConversationDeleteResult> {
     const { flags } = await this.parse(AgentTestConversationDelete);
     const suiteId = flags['suite-id'];
+    requirePromptable(this, flags['no-prompt']);
     const tester = new ConversationTester(flags['target-org'].getConnection(flags['api-version']));
 
     // The delete endpoint takes any test suite. Getting its test cases first checks that the suite exists and is

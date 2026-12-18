@@ -117,7 +117,15 @@ export const suiteLabel = (suiteId: string, name?: string): string => (name ? `"
 export const sameId = (a: string, b: string): boolean => a.substring(0, 15) === b.substring(0, 15);
 
 /**
- * Maps an error from a suite request to an exit code:
+ * Core's messages for a suite that doesn't exist ("Test suite not found for workbook: …", NOT_FOUND) and for a
+ * malformed ID ("Invalid testSuiteId format. …", BAD_REQUEST). Kept narrow so that other "not found" or "invalid"
+ * messages, such as a field's, aren't reported as a missing suite.
+ */
+const SUITE_NOT_FOUND = /test suite not found|invalid testSuiteId/i;
+
+/**
+ * Maps an error from reading a suite to an exit code. Not for PATCH errors: those are about the changes, not
+ * the suite, which was just read.
  * - 2: the suite isn't found, isn't a conversation-level suite, or the ID isn't valid.
  * - 4: the org doesn't have the API, or another failure, reported with `failedMessage(reason)`.
  */
@@ -135,7 +143,7 @@ export function toSuiteError(e: unknown, suiteId: string, failedMessage: (reason
       wrapped
     );
   }
-  if (wrapped.name === 'NOT_FOUND' || /not found|does not exist|invalid .*id/i.test(wrapped.message)) {
+  if (wrapped.name === 'NOT_FOUND' || SUITE_NOT_FOUND.test(wrapped.message)) {
     return new SfError(
       messages.getMessage('error.suiteNotFound', [suiteId]),
       'SuiteNotFound',
@@ -162,7 +170,7 @@ export const isOrgRejection = (e: SfError): boolean =>
   ].includes(e.name);
 
 /** The org is on a release without the endpoint. */
-const isUnsupported = (e: SfError): boolean => /requested resource does not exist/i.test(e.message);
+export const isUnsupported = (e: SfError): boolean => /requested resource does not exist/i.test(e.message);
 
 /**
  * Asks to confirm a change, unless `--no-prompt` is set. With `--json` and without `--no-prompt`, nobody can
@@ -173,13 +181,21 @@ export async function confirmChange(
   noPrompt: boolean,
   message: string
 ): Promise<void> {
+  requirePromptable(command, noPrompt);
   if (noPrompt) {
     return;
   }
-  if (command.jsonEnabled()) {
-    throw new SfError(messages.getMessage('error.promptWithJson'), 'NoPromptRequired', [], 1);
-  }
   if (!(await command.confirm({ message }))) {
     throw new SfError(messages.getMessage('error.aborted'), 'Aborted', [], 1);
+  }
+}
+
+/**
+ * Exit code 1 with `--json` and without `--no-prompt`, as `confirmChange` would. Call it before any org request,
+ * so the command fails fast.
+ */
+export function requirePromptable(command: { jsonEnabled(): boolean }, noPrompt: boolean): void {
+  if (!noPrompt && command.jsonEnabled()) {
+    throw new SfError(messages.getMessage('error.promptWithJson'), 'NoPromptRequired', [], 1);
   }
 }

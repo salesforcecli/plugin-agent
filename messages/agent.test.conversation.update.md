@@ -77,9 +77,17 @@ The suite's scorers are set for the whole suite, so these scorer changes in %s a
 
 - Test case %s leaves out %s, which still runs on every test case.
 
+# warn.deletesAll
+
+All %s test cases in the suite will be deleted, because none of the test cases in %s has the `id` of a saved test case in suite %s. Any test cases in the spec are added as new ones. If you meant to update the saved test cases, run "agent test conversation retrieve" to get a spec with their `id` values.
+
 # noResult
 
 The org didn't report a result for this change.
+
+# resultMismatch
+
+The org's result at this position is for a different change, so this change isn't counted as made. Run "agent test conversation retrieve" to check the suite.
 
 # error.unknownId
 

@@ -8,6 +8,8 @@ Writes the suite's test cases into a conversation-level test spec YAML file, so 
 
 Each test case lists the suite's scorers, with its expected values for Success Criteria (`acceptance_criteria`), Subagents Assertion (`topic_sequence_match`), and Action Assertion (`action_sequence_match`). Custom scorers, scorers whose expected values the org doesn't return, and expected response formats aren't written to the spec; the command warns about them, and they stay on the saved suite.
 
+The org doesn't return the suite's `maxTurns`, so the spec doesn't have one; a suite created from the spec uses the org's default unless you add it.
+
 The org doesn't return a suite's name or agent with its test cases. Specify --api-name to look them up: the spec gets the suite's name and `subjectName`, and the default file name uses the suite's name. Without --api-name, the spec's `name` is the suite ID; add `subjectName` before you run the spec.
 
 # flags.suite-id.summary
