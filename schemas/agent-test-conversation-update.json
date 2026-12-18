@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/AgentTestConversationUpdateResult",
+  "definitions": {
+    "AgentTestConversationUpdateResult": {
+      "type": "object",
+      "properties": {
+        "suiteId": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "added": {
+          "type": "number",
+          "description": "With --preview, the test cases that would be added, updated, and deleted; otherwise the ones that were."
+        },
+        "updated": {
+          "type": "number"
+        },
+        "deleted": {
+          "type": "number"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AgentTestConversationUpdateChange"
+          }
+        }
+      },
+      "required": ["suiteId", "preview", "added", "updated", "deleted", "changes"],
+      "additionalProperties": false
+    },
+    "AgentTestConversationUpdateChange": {
+      "type": "object",
+      "properties": {
+        "changeType": {
+          "type": "string",
+          "enum": ["ADD", "UPDATE", "DELETE"]
+        },
+        "testCaseId": {
+          "type": "string",
+          "description": "For an ADD, the new test case's ID once it's added."
+        },
+        "testCaseNumber": {
+          "type": "number",
+          "description": "Position in the spec. Undefined for a DELETE."
+        },
+        "conversationGoal": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "For an UPDATE, the fields that changed."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUCCESS", "FAILED"],
+          "description": "Undefined with --preview."
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": ["changeType", "conversationGoal", "fields"],
+      "additionalProperties": false
+    }
+  }
+}

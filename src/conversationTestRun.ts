@@ -20,22 +20,30 @@ import { Messages, Org, SfError } from '@salesforce/core';
 import {
   type AgentforceStudioTestCaseResult,
   type AgentforceStudioTestResultsResponse,
+  type CltRunTarget,
   type CltTestSpec,
   type ConversationTestResultsResponse,
   isCltSpec,
   parseConversationScorerResponse,
-  resolveAgent,
   validateCltSpec,
 } from '@salesforce/agents';
+import { resolveAgentSelection } from './conversationSuite.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('@salesforce/plugin-agent', 'agent.test.conversation.ephemeral');
 
 /**
- * Reads a conversation-level test spec from a YAML file and validates it for a run without saving.
+ * Reads a conversation-level test spec from a YAML file and validates it, by default for a run without saving.
  * Exit code 2 when the file can't be read, 1 when it isn't a valid conversation-level spec.
+ *
+ * @param options.target - What the spec is validated for. Default: `ephemeral`.
+ * @param options.agentOptional - Accept a spec without `subjectName` or `project`, such as one that updates a
+ * saved suite, which already has its agent.
  */
-export async function readConversationSpec(specPath: string): Promise<CltTestSpec> {
+export async function readConversationSpec(
+  specPath: string,
+  options: { target?: CltRunTarget; agentOptional?: boolean } = {}
+): Promise<CltTestSpec> {
   let content: string;
   try {
     content = await readFile(specPath, 'utf-8');
@@ -54,7 +62,7 @@ export async function readConversationSpec(specPath: string): Promise<CltTestSpe
     throw messages.createError('error.specNotConversationLevel', [specPath]);
   }
   try {
-    validateCltSpec(spec, { target: 'ephemeral' });
+    validateCltSpec(spec, { target: options.target ?? 'ephemeral', agentOptional: options.agentOptional });
   } catch (e) {
     throw messages.createError('error.invalidSpec', [specPath, SfError.wrap(e).message]);
   }
@@ -74,45 +82,28 @@ export async function resolveConversationAgent(
   if (!spec.subjectName) {
     return undefined;
   }
-
-  let agentId: string;
-  let versionId: string;
   try {
-    ({ agentId, versionId } = await resolveAgent(org, spec.subjectName));
-  } catch (e) {
-    const wrapped = SfError.wrap(e);
-    // resolveAgent reports a missing agent or version with "not found" / "No published version"; anything
-    // else (auth, network, API) is an operation failure.
-    if (/not found|no published version/i.test(wrapped.message)) {
-      throw new SfError(wrapped.message, 'AgentNotFound', [], 2, e);
-    }
-    throw new SfError(`Failed to look up agent: ${wrapped.message}`, 'AgentLookupFailed', [], 4, e);
-  }
-  if (!spec.subjectVersion) {
-    return { agentId, agentVersionId: versionId };
-  }
-
-  let records: Array<{ Id: string }>;
-  try {
-    ({ records } = await org
-      .getConnection(apiVersion)
-      .query<{ Id: string }>(
-        `SELECT Id FROM BotVersion WHERE BotDefinitionId = '${agentId}' AND DeveloperName = '${escapeSoql(
-          spec.subjectVersion
-        )}'`
-      ));
-  } catch (e) {
-    throw new SfError(`Failed to look up agent: ${SfError.wrap(e).message}`, 'AgentLookupFailed', [], 4, e);
-  }
-  if (records.length === 0) {
-    throw new SfError(
-      messages.getMessage('error.agentVersionNotFound', [spec.subjectVersion, spec.subjectName]),
-      'AgentVersionNotFound',
-      [],
-      2
+    const { agentId, agentVersionId } = await resolveAgentSelection(
+      org,
+      { apiName: spec.subjectName, version: spec.subjectVersion },
+      apiVersion,
+      { latestVersion: true }
     );
+    // With latestVersion, resolveAgentSelection returns a version or throws.
+    return { agentId, agentVersionId: agentVersionId! };
+  } catch (e) {
+    // The spec's subjectVersion wasn't found: say which spec field to change.
+    if (spec.subjectVersion && e instanceof SfError && e.name === 'AgentVersionNotFound') {
+      throw new SfError(
+        messages.getMessage('error.agentVersionNotFound', [spec.subjectVersion, spec.subjectName]),
+        'AgentVersionNotFound',
+        [],
+        2,
+        e
+      );
+    }
+    throw e;
   }
-  return { agentId, agentVersionId: records[0].Id };
 }
 
 /**
@@ -152,5 +143,3 @@ export function hasExecutionErrors(results: ConversationTestResultsResponse): bo
     )
   );
 }
-
-const escapeSoql = (value: string): string => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");

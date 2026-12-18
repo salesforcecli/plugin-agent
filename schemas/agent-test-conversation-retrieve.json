@@ -1,0 +1,215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/AgentTestConversationRetrieveResult",
+  "definitions": {
+    "AgentTestConversationRetrieveResult": {
+      "type": "object",
+      "properties": {
+        "suiteId": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "description": "The spec file that was written."
+        },
+        "spec": {
+          "$ref": "#/definitions/CltTestSpec"
+        }
+      },
+      "required": ["suiteId", "path", "spec"],
+      "additionalProperties": false
+    },
+    "CltTestSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "testScope": {
+          "type": "string",
+          "const": "CONVERSATION_LEVEL"
+        },
+        "subjectType": {
+          "type": "string",
+          "const": "AGENT"
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Published agent API name. Exactly one of `subjectName` or `project`."
+        },
+        "subjectVersion": {
+          "type": "string"
+        },
+        "project": {
+          "$ref": "#/definitions/CltProject",
+          "description": "Draft agent. Exactly one of `subjectName` or `project`."
+        },
+        "persona": {
+          "$ref": "#/definitions/ConversationPersona",
+          "description": "Core's name or its alias (`DISTRACTED` → `DISTRACTED_DAD`). Case-insensitive; sent upper-case."
+        },
+        "maxTurns": {
+          "type": "number",
+          "description": "One limit for the whole suite."
+        },
+        "evaluationMode": {
+          "$ref": "#/definitions/ConversationEvaluationMode"
+        },
+        "simulation": {
+          "$ref": "#/definitions/CltSimulation"
+        },
+        "testCases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CltTestCase"
+          }
+        }
+      },
+      "required": ["name", "testScope", "testCases"],
+      "additionalProperties": false
+    },
+    "CltProject": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "projectVersionId": {
+          "type": "string"
+        }
+      },
+      "required": ["projectId", "projectVersionId"],
+      "additionalProperties": false,
+      "description": "A draft (not yet published) agent, identified by its project and project version."
+    },
+    "ConversationPersona": {
+      "type": "string",
+      "description": "Simulated-user persona: Core `ConversationPersonas` in 264. Open, like `CltScorerName`, so a persona from a newer Core release type-checks; `validateCltSpec` warns about values it doesn't know."
+    },
+    "ConversationEvaluationMode": {
+      "type": "string",
+      "description": "Saved-suite evaluation mode (`TEXT` or `TEXT_VOICE` in 264). Not accepted when running without saving."
+    },
+    "CltSimulation": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "excludedActions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subagent": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["subagent", "actions"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CltTestCase": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the test case in a saved suite. Written by retrieve, read by update; not sent when running."
+        },
+        "conversationGoal": {
+          "type": "string"
+        },
+        "contextVariables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NgtContextVar"
+          }
+        },
+        "connections": {
+          "$ref": "#/definitions/CltConnections"
+        },
+        "scorers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CltTestCaseScorer"
+          },
+          "description": "Omit to score with `task_resolution` only (the server default)."
+        }
+      },
+      "required": ["conversationGoal"],
+      "additionalProperties": false
+    },
+    "NgtContextVar": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "value"],
+      "additionalProperties": false
+    },
+    "CltConnections": {
+      "type": "object",
+      "properties": {
+        "surfaceType": {
+          "type": "string",
+          "description": "One of the agent's connection types, for example `Messaging`."
+        }
+      },
+      "required": ["surfaceType"],
+      "additionalProperties": false
+    },
+    "CltTestCaseScorer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/CltScorerName"
+        },
+        "expected": {
+          "type": "string"
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "CltScorerName": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/KnownCltScorerName"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "Scorer name in a conversation-level test (CLT) spec.\n\nThe `(string & NonNullable<unknown>)` branch keeps this open, as `NgtScorerName` does: a scorer from a newer Core release type-checks and is sent as written. `validateCltSpec` warns about names it doesn't know, and Core is the gate."
+    },
+    "KnownCltScorerName": {
+      "type": "string",
+      "enum": [
+        "task_resolution",
+        "acceptance_criteria",
+        "topic_sequence_match",
+        "action_sequence_match",
+        "agent_handoff_match",
+        "displayed_actions_assertion"
+      ],
+      "description": "Scorers the CLI knows for conversation-level tests (CLT), keyed by the API key the CLI sends. A spec uses the API key, so a scorer copied from a Connect API payload works as is. `aliases` lists other names a spec can use: the UI's name in snake case, such as `success_criteria` for `acceptance_criteria`. Aliases are case-sensitive, like the API keys.\n\nMatches the Testing Center wizard rather than everything Core's create-and-run accepts: the server list is `SFEvaluationServiceUtilImpl.getAllSelectableMetrics()` (Aura `getAllAvailableMetrics`), and the wizard keeps the conversation-only evaluations plus `conversationAssertions()` for CONVERSATION_LEVEL. Create-and-run also accepts the turn-level quality scorers (coherence, latency, ...), but the UI never offers them for CLT, so the CLI warns about them.\n\n- `needsExpected` is Core's `requiresReferenceColumn()` (the scorer is rejected without `expectedValue`).\n- `targets` lists the endpoints that score it correctly (see `CltRunTarget`). An empty list means the scorer is in the wizard but no endpoint scores it correctly yet, so the CLI rejects it everywhere. A scorer whose `targets` don't include the run's target gets a warning.\n- `uiLabel` is the wizard label, so users can map what they see in the UI to the YAML key.\n\nOrg gates still apply on the server: `acceptance_criteria` needs `com.salesforce.agentforce.testing.center.acceptanceCriteria`, and `displayed_actions_assertion` needs scoring for CLT enabled. The CLI can't read gates, so a closed gate surfaces as Core's error.\n\n`agent_handoff_match` is in the wizard but has no targets: Core accepts it, but neither endpoint scores it correctly in 264. ephemeral-run reads a `handoffAgent` field that Platform Metabolism never writes, so it always fails, and create-and-run doesn't save the expected agent. Because the verdict is quietly wrong, it's the one scorer the CLI rejects. Turn it on when Core fixes them.\n\nNo Connect API returns this list today; update it when the wizard's CLT scorer list changes."
+    }
+  }
+}
