@@ -133,6 +133,30 @@ describe('agent test conversation retrieve', () => {
     expect(err).to.include({ name: 'SuiteNotForAgent', exitCode: 2 });
   });
 
+  it('with --project-id, names the spec after the suite and says to add project:', async () => {
+    const result = await run('--project-id', '1bYA');
+
+    expect(resolveAgentSelectionStub.firstCall.args[1]).to.deep.equal({ apiName: undefined, projectId: '1bYA' });
+    expect(result.spec.name).to.equal('Order Returns/2026');
+    expect(result.spec).to.not.have.property('subjectName');
+    expect(result.spec).to.not.have.property('project');
+    const text = readFileSync(join(tmpDir, result.path as string), 'utf-8');
+    expect(text).to.include('project: { projectId: 1bYA');
+    expect(uxStubs.log.args.flat().join('\n')).to.include('projectId: 1bYA');
+  });
+
+  it('rejects --api-name with --project-id', async () => {
+    await expectError(run('--api-name', 'Order_Agent', '--project-id', '1bYA'));
+    expect(getTestCasesStub.called).to.be.false;
+  });
+
+  it("reports a suite list it can't read as SuiteLookupFailed (exit 4), not SuiteNotForAgent", async () => {
+    listTestSuitesStub.rejects(Object.assign(new Error('socket hang up'), { name: 'ERROR_HTTP_503' }));
+    const err = await expectError(run('--api-name', 'Order_Agent'));
+    expect(err).to.include({ name: 'SuiteLookupFailed', exitCode: 4 });
+    expect(err.message).to.include('socket hang up');
+  });
+
   it('reports a missing suite as SuiteNotFound (exit 2)', async () => {
     getTestCasesStub.rejects(Object.assign(new Error('Test suite not found'), { name: 'NOT_FOUND' }));
     const err = await expectError(run());

@@ -1,10 +1,14 @@
 # error.agentNotFound
 
-Agent '%s' not found. Check the agent's API name with the "agent list" command, or specify a draft agent with --project-id.
+Agent '%s' not found. Check the agent's API name with the "agent list" command.
 
 # error.agentVersionNotFound
 
-Version '%s' of agent '%s' not found. Specify a BotVersion API name such as v1, or remove --version to use all versions.
+Version '%s' of agent '%s' not found. Specify a BotVersion API name, such as v1.
+
+# error.noAgentVersion
+
+Agent '%s' has no versions. Save and version the agent in the org first.
 
 # error.agentLookupFailed
 
@@ -26,6 +30,10 @@ Test suite %s isn't a conversation-level test suite.
 
 - To list an agent's conversation-level test suites, run "agent test conversation list".
 - To work with a turn-level test suite, use the "agent test" commands instead.
+
+# error.listSuitesFailed
+
+Failed to get the agent's conversation-level test suites: %s
 
 # error.getSuiteFailed
 

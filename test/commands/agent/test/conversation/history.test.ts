@@ -116,7 +116,7 @@ describe('agent test conversation history', () => {
 
   it('shows suite IDs when the suite list fails', async () => {
     listTestSuitesStub.rejects(new Error('nope'));
-    const result = await run('--project-id', '1bYA');
+    const result = await run('--api-name', 'Order_Agent');
     expect(result.runs[0]).to.not.have.property('testSuiteName');
     expect(uxStubs.table.firstCall.firstArg.data[0].suite).to.equal('1wbRZ0000000001AAA');
   });

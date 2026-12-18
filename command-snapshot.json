@@ -493,17 +493,7 @@
     "command": "agent:test:conversation:history",
     "flagAliases": [],
     "flagChars": ["i", "n", "o"],
-    "flags": [
-      "api-name",
-      "api-version",
-      "flags-dir",
-      "json",
-      "limit",
-      "project-id",
-      "suite-id",
-      "target-org",
-      "version"
-    ],
+    "flags": ["api-name", "api-version", "flags-dir", "json", "limit", "suite-id", "target-org", "version"],
     "plugin": "@salesforce/plugin-agent"
   },
   {
@@ -526,6 +516,7 @@
       "force-overwrite",
       "json",
       "output-file",
+      "project-id",
       "suite-id",
       "target-org"
     ],

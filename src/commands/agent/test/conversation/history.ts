@@ -45,18 +45,14 @@ export default class AgentTestConversationHistory extends SfCommand<AgentTestCon
   public static readonly flags = {
     'target-org': Flags.requiredOrg(),
     'api-version': Flags.orgApiVersion(),
+    // No --project-id yet: Core's run history isn't verified for a draft agent's project ID.
     'api-name': Flags.string({
       char: 'n',
+      required: true,
       summary: messages.getMessage('flags.api-name.summary'),
-      exactlyOne: ['api-name', 'project-id'],
     }),
     version: Flags.string({
       summary: messages.getMessage('flags.version.summary'),
-      dependsOn: ['api-name'],
-    }),
-    'project-id': Flags.string({
-      summary: messages.getMessage('flags.project-id.summary'),
-      exactlyOne: ['api-name', 'project-id'],
     }),
     'suite-id': Flags.string({
       char: 'i',
@@ -75,7 +71,7 @@ export default class AgentTestConversationHistory extends SfCommand<AgentTestCon
     const org = flags['target-org'];
     const { agentId, agentVersionId } = await resolveAgentSelection(
       org,
-      { apiName: flags['api-name'], version: flags.version, projectId: flags['project-id'] },
+      { apiName: flags['api-name'], version: flags.version },
       flags['api-version']
     );
     const tester = new ConversationTester(org.getConnection(flags['api-version']));

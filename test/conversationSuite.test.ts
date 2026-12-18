@@ -22,6 +22,7 @@ import { SfError } from '@salesforce/core';
 import {
   confirmChange,
   findSuiteName,
+  escapeSoql,
   getSavedSuite,
   isOrgRejection,
   resolveAgentSelection,
@@ -79,6 +80,29 @@ describe('conversationSuite', () => {
       const err = await expectError(resolveAgentSelection(org(), { apiName: 'Nope' }));
       expect(err).to.include({ name: 'AgentNotFound', exitCode: 2 });
       expect(err.message).to.include("Agent 'Nope' not found");
+    });
+
+    it('with latestVersion and no version, resolves the newest version', async () => {
+      const result = await resolveAgentSelection(org(), { apiName: 'Order_Agent' }, undefined, { latestVersion: true });
+      expect(result).to.deep.equal({ agentId: '0XxA', agentVersionId: '0X9V3' });
+      expect(queryStub.secondCall.args[0]).to.equal(
+        "SELECT Id FROM BotVersion WHERE BotDefinitionId = '0XxA' ORDER BY VersionNumber DESC LIMIT 1"
+      );
+    });
+
+    it('with latestVersion, reports an agent without versions as AgentVersionNotFound (exit 2)', async () => {
+      queryStub.onSecondCall().resolves({ records: [] });
+      const err = await expectError(
+        resolveAgentSelection(org(), { apiName: 'Order_Agent' }, undefined, { latestVersion: true })
+      );
+      expect(err).to.include({ name: 'AgentVersionNotFound', exitCode: 2 });
+      expect(err.message).to.include('has no versions');
+    });
+
+    it('uses the --api-version connection', async () => {
+      const o = org();
+      await resolveAgentSelection(o, { apiName: 'Order_Agent' }, '66.0');
+      expect(o.getConnection.calledOnceWith('66.0')).to.be.true;
     });
 
     it('reports a missing version as AgentVersionNotFound (exit 2)', async () => {
@@ -163,14 +187,25 @@ describe('conversationSuite', () => {
     expect(err).to.include({ name: 'SuiteNotFound', exitCode: 2 });
   });
 
-  it('findSuiteName finds the suite by 15- or 18-character ID, and ignores failures', async () => {
+  it('findSuiteName finds the suite by 15- or 18-character ID', async () => {
     const tester: any = {
       listTestSuites: sinon.stub().resolves([{ testSuiteId: '1wbRZ0000000001AAA', name: 'Orders' }]),
     };
     expect(await findSuiteName(tester, '0XxA', '1wbRZ0000000001')).to.equal('Orders');
     expect(await findSuiteName(tester, '0XxA', '1wbRZ0000000002')).to.be.undefined;
-    tester.listTestSuites.rejects(new Error('nope'));
-    expect(await findSuiteName(tester, '0XxA', '1wbRZ0000000001')).to.be.undefined;
+  });
+
+  it("findSuiteName reports a list it can't read as SuiteLookupFailed (exit 4), not as a missing suite", async () => {
+    const tester: any = { listTestSuites: sinon.stub().rejects(apiError('INSUFFICIENT_ACCESS', 'No access')) };
+    const err = await expectError(findSuiteName(tester, '0XxA', '1wbA'));
+    expect(err).to.include({ name: 'SuiteLookupFailed', exitCode: 4 });
+    expect(err.message).to.include('No access');
+    tester.listTestSuites.rejects(apiError('NOT_FOUND', 'The requested resource does not exist'));
+    expect(await expectError(findSuiteName(tester, '0XxA', '1wbA'))).to.include({ name: 'NotSupported', exitCode: 4 });
+  });
+
+  it('escapeSoql escapes backslashes and quotes', () => {
+    expect(escapeSoql("a\\b'c")).to.equal("a\\\\b\\'c");
   });
 
   it('suiteLabel and sameId', () => {

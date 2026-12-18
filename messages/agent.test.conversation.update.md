@@ -12,7 +12,9 @@ Compares the test cases in the spec with the test cases in the saved suite, and 
 
 Start from a spec that you retrieved with "agent test conversation retrieve". The command displays the changes and asks you to confirm before it applies them. Use --preview to only display the changes.
 
-The command compares each test case's `conversationGoal`, `contextVariables`, and `connections`, and the `expected` values of the `acceptance_criteria`, `topic_sequence_match`, and `action_sequence_match` scorers. Removing one of those scorers or a context variable from a test case clears its value. The suite's scorers are set for the whole suite, so adding or removing other scorers in the spec doesn't change them; the command warns about those changes. The spec doesn't need `subjectName`; when it has it, messages show the suite's name.
+The command compares each test case's `conversationGoal`, `contextVariables`, and `connections`, and the `expected` values of the `acceptance_criteria`, `topic_sequence_match`, and `action_sequence_match` scorers. Removing one of those scorers or a context variable from a test case clears its value. The suite's scorers are set for the whole suite, so adding or removing other scorers in the spec doesn't change them; the command warns about those changes. It also doesn't change suite-level fields, such as `description`, `maxTurns`, `persona`, `evaluationMode`, and `simulation`, and warns when the spec sets them.
+
+Added test cases get their ids from the org, but the spec isn't changed. After an update that adds test cases, run "agent test conversation retrieve" again before the next update. The spec doesn't need `subjectName`; when it has it, messages show the suite's name.
 
 # flags.suite-id.summary
 
@@ -80,6 +82,14 @@ The suite's scorers are set for the whole suite, so these scorer changes in %s a
 # warn.deletesAll
 
 All %s test cases in the suite will be deleted, because none of the test cases in %s has the `id` of a saved test case in suite %s. Any test cases in the spec are added as new ones. If you meant to update the saved test cases, run "agent test conversation retrieve" to get a spec with their `id` values.
+
+# warn.suiteFieldsIgnored
+
+These fields in %s apply when a suite is created, so this command doesn't change them on the saved suite: %s. To change them, edit the suite in Testing Center.
+
+# info.retrieveAfterAdd
+
+The spec doesn't have the ids of the added test cases. Before you update the suite again, run "agent test conversation retrieve --suite-id %s" to get a spec with them; otherwise the test cases are added again.
 
 # noResult
 

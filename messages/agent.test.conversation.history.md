@@ -6,7 +6,7 @@ List the recent conversation-level test runs for an agent.
 
 Displays up to 20 of the most recent runs, newest first, across all the agent's test suites. Each row shows the run ID, suite, agent version, start and end time, who started it, its status, and the pass rates for Task Resolution and for all scorers. Use --suite-id to show the runs of one suite, and --version to show the runs of one agent version.
 
-Specify a published agent with --api-name, or an agent you're still building in Agentforce Builder with --project-id.
+Specify a published agent with --api-name.
 
 # flags.api-name.summary
 
@@ -15,10 +15,6 @@ API name of the published agent.
 # flags.version.summary
 
 Show only the runs for this agent version, such as v3.
-
-# flags.project-id.summary
-
-ID of an agent you're building in Agentforce Builder. Specify instead of --api-name.
 
 # flags.suite-id.summary
 

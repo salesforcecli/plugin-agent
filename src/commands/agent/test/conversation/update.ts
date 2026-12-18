@@ -41,6 +41,9 @@ import {
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('@salesforce/plugin-agent', 'agent.test.conversation.update');
 
+/** Spec fields that apply when a suite is created. `update` changes only test cases, so it leaves these as saved. */
+const SUITE_FIELDS = ['description', 'maxTurns', 'persona', 'evaluationMode', 'simulation'] as const;
+
 /** The expected-value fields that orgs before Core 264.17 don't accept in a PATCH. */
 const UNSUPPORTED_FIELD = /Unrecognized field\s+"?(successCriteria|expectedSubagents|expectedActions)/;
 
@@ -124,6 +127,11 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     if (diff.ignoredScorers.length > 0) {
       this.warn(ignoredScorersWarning(diff, flags.spec));
     }
+    const suiteName = await this.suiteName(spec, org, tester, suiteId, flags['api-version']);
+    const suiteFields = ignoredSuiteFields(spec, suiteId, suiteName);
+    if (suiteFields.length > 0) {
+      this.warn(messages.getMessage('warn.suiteFieldsIgnored', [flags.spec, suiteFields.join(', ')]));
+    }
 
     const planned = diff.changes.map(toChange);
     const counts = count(planned);
@@ -135,7 +143,7 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
       return { suiteId, preview: flags.preview ?? false, ...counts, changes: [] };
     }
 
-    const label = suiteLabel(suiteId, await this.suiteName(spec, org, tester, suiteId, flags['api-version']));
+    const label = suiteLabel(suiteId, suiteName);
     if (flags.preview) {
       this.log(messages.getMessage('info.preview', [label, counts.added, counts.updated, counts.deleted]));
       this.changesTable(planned);
@@ -154,6 +162,10 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     const failed = changes.filter((change) => change.status !== 'SUCCESS');
 
     this.log(messages.getMessage('info.updated', [label, done.added, done.updated, done.deleted]));
+    if (done.added > 0) {
+      // The spec doesn't have the new test cases' ids, so running it again would add them again.
+      this.log(messages.getMessage('info.retrieveAfterAdd', [suiteId]));
+    }
     if (failed.length > 0) {
       this.warn(messages.getMessage('warn.changesFailed', [failed.length]));
       this.changesTable(failed, true);
@@ -162,7 +174,10 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     return { suiteId, preview: false, ...done, changes };
   }
 
-  /** The suite's name, when the spec names its agent. Messages show the suite ID without it. */
+  /**
+   * The suite's name, when the spec names its agent. Best effort: messages show the suite ID without it, so a
+   * failed lookup doesn't stop the update.
+   */
   private async suiteName(
     spec: CltTestSpec,
     org: Org,
@@ -170,16 +185,16 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     suiteId: string,
     apiVersion?: string
   ): Promise<string | undefined> {
-    const agentId = spec.project?.projectId;
-    if (agentId) {
-      return findSuiteName(tester, agentId, suiteId);
-    }
-    if (!spec.subjectName) {
+    if (!spec.project?.projectId && !spec.subjectName) {
       return undefined;
     }
     try {
-      const agent = await resolveAgentSelection(org, { apiName: spec.subjectName }, apiVersion);
-      return await findSuiteName(tester, agent.agentId, suiteId);
+      const { agentId } = await resolveAgentSelection(
+        org,
+        { apiName: spec.subjectName, projectId: spec.project?.projectId },
+        apiVersion
+      );
+      return await findSuiteName(tester, agentId, suiteId);
     } catch (e) {
       this.debug('Failed to look up the suite name: %s', SfError.wrap(e).message);
       return undefined;
@@ -256,6 +271,15 @@ const ignoredScorersWarning = (diff: CltSuiteDiff, specPath: string): string =>
       .join('\n'),
   ]);
 
+/**
+ * The suite-level fields the spec sets, which `update` doesn't change. `name` counts only when it differs from the
+ * saved suite's known name; a spec retrieved without the suite's name has the suite ID as its name.
+ */
+const ignoredSuiteFields = (spec: CltTestSpec, suiteId: string, suiteName: string | undefined): string[] => [
+  ...(suiteName !== undefined && spec.name !== suiteName && spec.name !== suiteId ? ['name'] : []),
+  ...SUITE_FIELDS.filter((field) => spec[field] !== undefined),
+];
+
 /** Exit code 1 when a test case's `id` isn't in the suite, or repeats an earlier test case's `id`. */
 const checkIds = (diff: CltSuiteDiff, specPath: string, suiteId: string): void => {
   const problems = [
@@ -288,15 +312,19 @@ const toChange = ({
 
 /**
  * Pairs a change with the result at its position: the org returns one result per change, in request order. A
- * change without a matching result (same change type and, for an UPDATE or DELETE, the same test case) is counted
- * as failed, since the org doesn't say it was made.
+ * change without a matching result (same change type and, when the result has a test case ID, the same test case)
+ * is counted as failed, since the org doesn't say it was made.
  */
 const withResult = (
   change: AgentTestConversationUpdateChange,
   result: ConversationTestCaseChangeResult | undefined
 ): AgentTestConversationUpdateChange => {
-  if (!result || !matches(change, result)) {
-    return { ...change, status: 'FAILED', message: messages.getMessage(result ? 'resultMismatch' : 'noResult') };
+  if (!result) {
+    return { ...change, status: 'FAILED', message: messages.getMessage('noResult') };
+  }
+  if (!matches(change, result)) {
+    const mismatch = messages.getMessage('resultMismatch');
+    return { ...change, status: 'FAILED', message: result.message ? `${mismatch} ${result.message}` : mismatch };
   }
   return {
     ...change,
@@ -308,8 +336,8 @@ const withResult = (
 
 const matches = (change: AgentTestConversationUpdateChange, result: ConversationTestCaseChangeResult): boolean =>
   result.changeType === change.changeType &&
-  (change.testCaseId === undefined ||
-    (result.testCaseId !== undefined && sameId(result.testCaseId, change.testCaseId)));
+  // The library types a result's testCaseId as optional, so a result without one isn't a mismatch.
+  (change.testCaseId === undefined || result.testCaseId === undefined || sameId(result.testCaseId, change.testCaseId));
 
 const count = (
   changes: AgentTestConversationUpdateChange[]

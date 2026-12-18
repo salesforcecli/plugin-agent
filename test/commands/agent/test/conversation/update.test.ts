@@ -154,10 +154,51 @@ describe('agent test conversation update', () => {
     expect(warning).to.not.include('Test case 1');
   });
 
+  it('warns about a scorer the spec adds that the suite does not have', async () => {
+    getTestCasesStub.resolves({ ...SAVED, scorers: [{ name: 'action_sequence_match', scorerType: 'OOTB' }] });
+    // Test case 1 has task_resolution, which the suite doesn't have.
+    await run('--preview');
+    const warning = String(uxStubs.warn.firstCall.firstArg);
+    expect(warning).to.include('Test case 1 adds task_resolution');
+  });
+
+  it("warns about suite-level fields, which it doesn't change", async () => {
+    writeFileSync(
+      specFile,
+      SPEC.replace('testScope', 'subjectName: Order_Agent\nmaxTurns: 8\npersona: DISTRACTED\ntestScope').replace(
+        'name: Orders',
+        'name: Orders 2'
+      ),
+      'utf-8'
+    );
+    await run('--preview');
+    const warnings = uxStubs.warn.getCalls().map((call) => String(call.firstArg));
+    expect(warnings.join('\n')).to.include('name, maxTurns, persona');
+  });
+
+  it("doesn't warn about the name when it can't look it up, or when it's the suite ID", async () => {
+    writeFileSync(specFile, SPEC.replace('name: Orders', 'name: 1wbA'), 'utf-8');
+    await run('--preview');
+    expect(uxStubs.warn.called).to.be.false;
+  });
+
+  it('still updates when the suite name lookup fails', async () => {
+    writeFileSync(specFile, SPEC.replace('testScope', 'subjectName: Order_Agent\ntestScope'), 'utf-8');
+    listTestSuitesStub.rejects(new Error('socket hang up'));
+    const result = await run('--no-prompt');
+    expect(result).to.include({ added: 1, updated: 1, deleted: 1 });
+    expect(uxStubs.log.args.flat().join('\n')).to.include('suite 1wbA');
+  });
+
+  it('says to retrieve again after adding test cases', async () => {
+    await run('--no-prompt');
+    expect(uxStubs.log.args.flat().join('\n')).to.include('agent test conversation retrieve --suite-id 1wbA');
+  });
+
   it('names the suite when the spec names its agent', async () => {
     writeFileSync(specFile, SPEC.replace('testScope', 'subjectName: Order_Agent\ntestScope'), 'utf-8');
     await run('--no-prompt');
-    expect(resolveAgentSelectionStub.firstCall.args[1]).to.deep.equal({ apiName: 'Order_Agent' });
+    expect(resolveAgentSelectionStub.firstCall.args[1]).to.include({ apiName: 'Order_Agent' });
     expect(uxStubs.log.args.flat().join('\n')).to.include('"Orders" (1wbA)');
   });
 
@@ -277,6 +318,25 @@ describe('agent test conversation update', () => {
     expect(result.changes[0].message).to.include('different change');
     expect(result.changes[1].testCaseId).to.be.undefined;
     expect(process.exitCode).to.equal(1);
+  });
+
+  it("keeps the org's message on a result that doesn't match", async () => {
+    patchTestCasesStub.resolves({
+      testSuiteId: '1wbA',
+      results: [{ changeType: 'ADD', status: 'FAILED', message: 'Goal is too long' }, RESULTS[1], RESULTS[2]],
+    });
+    const result = await run('--no-prompt');
+    expect(result.changes[0].message).to.include('different change').and.include('Goal is too long');
+  });
+
+  it('accepts UPDATE and DELETE results without a test case ID', async () => {
+    patchTestCasesStub.resolves({
+      testSuiteId: '1wbA',
+      results: [{ changeType: 'UPDATE', status: 'SUCCESS' }, RESULTS[1], { changeType: 'DELETE', status: 'SUCCESS' }],
+    });
+    const result = await run('--no-prompt');
+    expect(result).to.include({ added: 1, updated: 1, deleted: 1 });
+    expect(process.exitCode).to.equal(undefined);
   });
 
   it('reports an org without expected-value support as ExpectedValuesNotSupported (exit 1)', async () => {

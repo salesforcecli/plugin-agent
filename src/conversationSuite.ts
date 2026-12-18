@@ -16,23 +16,25 @@
 
 import { Messages, Org, SfError } from '@salesforce/core';
 import type { ConversationTestCasesResponse, ConversationTester } from '@salesforce/agents';
-import { escapeSoql } from './conversationTestRun.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('@salesforce/plugin-agent', 'conversationSuite');
 
-/** The agent the "list" and "history" commands report on, from `--api-name` (and `--version`) or `--project-id`. */
+/** An agent from `--api-name` (and `--version`) or `--project-id`, or from a spec's `subjectName` (and `subjectVersion`). */
 export type AgentSelection = { apiName?: string; version?: string; projectId?: string };
 
 /**
- * Resolves `--api-name` to the BotDefinition ID, and `--version` to the BotVersion ID. A `--project-id` is used
+ * Resolves an agent API name to the BotDefinition ID, and a version to the BotVersion ID. A project ID is used
  * as-is: the org maps an AiAuthoringBundleDef ID to its agent.
+ * Without a version, `agentVersionId` is undefined, or with `latestVersion`, the newest version's ID (as a
+ * conversation-level run needs one).
  * Exit code 2 when the agent or version isn't found, 4 when the lookup fails.
  */
 export async function resolveAgentSelection(
   org: Org,
   selection: AgentSelection,
-  apiVersion?: string
+  apiVersion?: string,
+  options: { latestVersion?: boolean } = {}
 ): Promise<{ agentId: string; agentVersionId?: string }> {
   if (selection.projectId) {
     return { agentId: selection.projectId };
@@ -59,7 +61,16 @@ export async function resolveAgentSelection(
   }
   const agentId = agents[0].Id;
   if (!selection.version) {
-    return { agentId };
+    if (!options.latestVersion) {
+      return { agentId };
+    }
+    const latest = await query(
+      `SELECT Id FROM BotVersion WHERE BotDefinitionId = '${agentId}' ORDER BY VersionNumber DESC LIMIT 1`
+    );
+    if (latest.length === 0) {
+      throw new SfError(messages.getMessage('error.noAgentVersion', [apiName]), 'AgentVersionNotFound', [], 2);
+    }
+    return { agentId, agentVersionId: latest[0].Id };
   }
 
   const versions = await query(
@@ -94,8 +105,9 @@ export async function getSavedSuite(
 }
 
 /**
- * The suite's name from the agent's list of conversation-level suites, or `undefined` when it isn't in the list
- * or the list can't be read. The API doesn't return a suite's name with its test cases.
+ * The suite's name from the agent's list of conversation-level suites, or `undefined` when it isn't in the list.
+ * The API doesn't return a suite's name with its test cases. Exit code 4 when the list can't be read, so a failed
+ * lookup isn't mistaken for a suite that isn't the agent's.
  */
 export async function findSuiteName(
   tester: ConversationTester,
@@ -105,8 +117,18 @@ export async function findSuiteName(
   try {
     const suites = await tester.listTestSuites(agentId);
     return suites.find((suite) => sameId(suite.testSuiteId, suiteId))?.name;
-  } catch {
-    return undefined;
+  } catch (e) {
+    const wrapped = SfError.wrap(e);
+    if (isUnsupported(wrapped)) {
+      throw new SfError(messages.getMessage('error.notSupported', [wrapped.message]), 'NotSupported', [], 4, wrapped);
+    }
+    throw new SfError(
+      messages.getMessage('error.listSuitesFailed', [wrapped.message]),
+      'SuiteLookupFailed',
+      [],
+      4,
+      wrapped
+    );
   }
 }
 
@@ -199,3 +221,6 @@ export function requirePromptable(command: { jsonEnabled(): boolean }, noPrompt:
     throw new SfError(messages.getMessage('error.promptWithJson'), 'NoPromptRequired', [], 1);
   }
 }
+
+/** Escapes a value for a single-quoted SOQL string literal. */
+export const escapeSoql = (value: string): string => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");

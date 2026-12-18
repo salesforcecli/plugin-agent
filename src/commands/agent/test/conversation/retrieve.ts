@@ -62,6 +62,12 @@ export default class AgentTestConversationRetrieve extends SfCommand<AgentTestCo
       char: 'n',
       summary: messages.getMessage('flags.api-name.summary'),
       description: messages.getMessage('flags.api-name.description'),
+      exclusive: ['project-id'],
+    }),
+    'project-id': Flags.string({
+      summary: messages.getMessage('flags.project-id.summary'),
+      description: messages.getMessage('flags.project-id.description'),
+      exclusive: ['api-name'],
     }),
     'output-file': Flags.file({
       char: 'f',
@@ -79,13 +85,19 @@ export default class AgentTestConversationRetrieve extends SfCommand<AgentTestCo
     const tester = new ConversationTester(org.getConnection(flags['api-version']));
 
     const saved = await getSavedSuite(tester, suiteId);
+    const projectId = flags['project-id'];
+    const agent = flags['api-name'] ?? projectId;
     let name: string | undefined;
-    if (flags['api-name']) {
-      const { agentId } = await resolveAgentSelection(org, { apiName: flags['api-name'] }, flags['api-version']);
+    if (agent) {
+      const { agentId } = await resolveAgentSelection(
+        org,
+        { apiName: flags['api-name'], projectId },
+        flags['api-version']
+      );
       name = await findSuiteName(tester, agentId, suiteId);
       if (name === undefined) {
         throw new SfError(
-          messages.getMessage('error.suiteNotForAgent', [suiteId, flags['api-name']]),
+          messages.getMessage('error.suiteNotForAgent', [suiteId, agent]),
           'SuiteNotForAgent',
           messages.getMessages('error.suiteNotForAgent.actions'),
           2
@@ -93,6 +105,13 @@ export default class AgentTestConversationRetrieve extends SfCommand<AgentTestCo
       }
     }
     const spec = savedSuiteToCltSpec(saved, { name, subjectName: flags['api-name'] });
+    // A draft agent's spec needs `project:` with both IDs. The version ID can't be looked up from the project ID,
+    // so the spec gets a comment saying what to add, rather than an incomplete `project:` that wouldn't validate.
+    const agentHint = spec.subjectName
+      ? undefined
+      : projectId
+      ? messages.getMessage('comment.addProject', [projectId])
+      : messages.getMessage('comment.addSubjectName');
 
     const path = flags['output-file'] ?? join('specs', `${fileSafe(name ?? suiteId)}-conversation.yaml`);
     if (existsSync(path) && !flags['force-overwrite']) {
@@ -110,10 +129,7 @@ export default class AgentTestConversationRetrieve extends SfCommand<AgentTestCo
     }
 
     const doc = new YAML.Document(spec);
-    doc.commentBefore = [
-      ...(spec.subjectName ? [] : [messages.getMessage('comment.addSubjectName')]),
-      messages.getMessage('comment.ids'),
-    ]
+    doc.commentBefore = [...(agentHint ? [agentHint] : []), messages.getMessage('comment.ids')]
       .map((line) => ` ${line}`)
       .join('\n');
     await mkdir(dirname(path), { recursive: true });
@@ -122,7 +138,9 @@ export default class AgentTestConversationRetrieve extends SfCommand<AgentTestCo
 
     this.log(messages.getMessage('info.written', [spec.testCases.length, path]));
     if (!spec.subjectName) {
-      this.log(messages.getMessage('info.addSubjectName'));
+      this.log(
+        messages.getMessage(projectId ? 'info.addProject' : 'info.addSubjectName', projectId ? [projectId] : [])
+      );
     }
     return { suiteId, path, spec };
   }

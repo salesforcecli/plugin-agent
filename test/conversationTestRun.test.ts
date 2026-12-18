@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { expect } from 'chai';
 import sinon from 'sinon';
 import esmock from 'esmock';
-import { Lifecycle } from '@salesforce/core';
+import { Lifecycle, SfError } from '@salesforce/core';
 import type { CltTestSpec, ConversationTestResultsResponse } from '@salesforce/agents';
 import { hasExecutionErrors, readConversationSpec, toDisplayResults } from '../src/conversationTestRun.js';
 
@@ -124,77 +124,60 @@ describe('conversationTestRun', () => {
   });
 
   describe('resolveConversationAgent', () => {
-    let resolveAgentStub: sinon.SinonStub;
-    let queryStub: sinon.SinonStub;
+    let resolveAgentSelectionStub: sinon.SinonStub;
     let resolveConversationAgent: any;
-    let getConnectionStub: sinon.SinonStub;
-    const org = (): any => ({ getConnection: getConnectionStub });
+    const org: any = {};
 
     beforeEach(async () => {
-      resolveAgentStub = sinon.stub().resolves({ agentId: '0XxA', versionId: '0X9Latest' });
-      queryStub = sinon.stub().resolves({ records: [{ Id: '0X9V3' }] });
-      getConnectionStub = sinon.stub().returns({ query: queryStub });
+      resolveAgentSelectionStub = sinon.stub().resolves({ agentId: '0XxA', agentVersionId: '0X9Latest' });
       ({ resolveConversationAgent } = await esmock('../src/conversationTestRun.js', {
-        '@salesforce/agents': { resolveAgent: resolveAgentStub },
+        '../src/conversationSuite.js': { resolveAgentSelection: resolveAgentSelectionStub },
       }));
     });
 
     it('returns undefined for a draft agent (project)', async () => {
-      const result = await resolveConversationAgent(org(), {
+      const result = await resolveConversationAgent(org, {
         ...spec,
         subjectName: undefined,
         project: { projectId: '1bY', projectVersionId: '1bZ' },
       });
       expect(result).to.equal(undefined);
-      expect(resolveAgentStub.called).to.be.false;
+      expect(resolveAgentSelectionStub.called).to.be.false;
     });
 
-    it('uses the latest version when subjectVersion is omitted', async () => {
-      expect(await resolveConversationAgent(org(), spec)).to.deep.equal({
+    it('uses the shared resolver, with the latest version when subjectVersion is omitted', async () => {
+      expect(await resolveConversationAgent(org, spec, '66.0')).to.deep.equal({
         agentId: '0XxA',
         agentVersionId: '0X9Latest',
       });
-      expect(queryStub.called).to.be.false;
+      expect(resolveAgentSelectionStub.firstCall.args.slice(1)).to.deep.equal([
+        { apiName: 'Order_Agent', version: undefined },
+        '66.0',
+        { latestVersion: true },
+      ]);
     });
 
-    it('looks up subjectVersion by BotVersion DeveloperName, escaping quotes', async () => {
-      const result = await resolveConversationAgent(org(), { ...spec, subjectVersion: "v3'" }, '66.0');
-      expect(result).to.deep.equal({ agentId: '0XxA', agentVersionId: '0X9V3' });
-      expect(getConnectionStub.calledOnceWith('66.0')).to.be.true;
-      expect(queryStub.firstCall.args[0]).to.equal(
-        "SELECT Id FROM BotVersion WHERE BotDefinitionId = '0XxA' AND DeveloperName = 'v3\\''"
-      );
+    it('passes subjectVersion as the version', async () => {
+      await resolveConversationAgent(org, { ...spec, subjectVersion: 'v3' });
+      expect(resolveAgentSelectionStub.firstCall.args[1]).to.deep.equal({ apiName: 'Order_Agent', version: 'v3' });
     });
 
-    it('throws AgentVersionNotFound (exit 2) for an unknown subjectVersion', async () => {
-      queryStub.resolves({ records: [] });
-      const err = await expectError(resolveConversationAgent(org(), { ...spec, subjectVersion: 'v9' }));
-      expect(err.name).to.equal('AgentVersionNotFound');
-      expect(err.exitCode).to.equal(2);
+    it('says to change subjectVersion when that version is not found (exit 2)', async () => {
+      resolveAgentSelectionStub.rejects(new SfError('Version not found', 'AgentVersionNotFound', [], 2));
+      const err = await expectError(resolveConversationAgent(org, { ...spec, subjectVersion: 'v9' }));
+      expect(err).to.include({ name: 'AgentVersionNotFound', exitCode: 2 });
       expect(err.message).to.include("Version 'v9' of agent 'Order_Agent' not found.");
+      expect(err.message).to.include('subjectVersion');
     });
 
-    it('throws AgentNotFound (exit 2) with the lookup message when the agent is unknown', async () => {
-      resolveAgentStub.rejects(new Error("Agent 'Order_Agent' not found."));
-      const err = await expectError(resolveConversationAgent(org(), spec));
-      expect(err.name).to.equal('AgentNotFound');
-      expect(err.exitCode).to.equal(2);
-      expect(err.message).to.equal("Agent 'Order_Agent' not found.");
-    });
-
-    it('throws AgentLookupFailed (exit 4) when the agent lookup fails for another reason', async () => {
-      resolveAgentStub.rejects(new Error('socket hang up'));
-      const err = await expectError(resolveConversationAgent(org(), spec));
-      expect(err.name).to.equal('AgentLookupFailed');
-      expect(err.exitCode).to.equal(4);
-      expect(err.message).to.equal('Failed to look up agent: socket hang up');
-    });
-
-    it('throws AgentLookupFailed (exit 4) when the version lookup fails', async () => {
-      queryStub.rejects(new Error('INVALID_SESSION_ID'));
-      const err = await expectError(resolveConversationAgent(org(), { ...spec, subjectVersion: 'v3' }));
-      expect(err.name).to.equal('AgentLookupFailed');
-      expect(err.exitCode).to.equal(4);
+    it('passes other lookup errors through, such as AgentNotFound and AgentLookupFailed', async () => {
+      resolveAgentSelectionStub.rejects(new SfError("Agent 'Order_Agent' not found.", 'AgentNotFound', [], 2));
+      expect(await expectError(resolveConversationAgent(org, spec))).to.include({ name: 'AgentNotFound', exitCode: 2 });
+      resolveAgentSelectionStub.rejects(new SfError('Failed to look up the agent: x', 'AgentLookupFailed', [], 4));
+      expect(await expectError(resolveConversationAgent(org, spec))).to.include({
+        name: 'AgentLookupFailed',
+        exitCode: 4,
+      });
     });
   });
 
