@@ -300,7 +300,9 @@ const retrieveCommand = (suiteId: string, specPath: string, spec: CltTestSpec): 
 };
 
 /** Quotes a command-line value that has spaces or quotes in it. */
-const shellArg = (value: string): string => (/[\s"'$`\\]/.test(value) ? JSON.stringify(value) : value);
+// Backslashes are left alone so Windows paths stay as they are.
+const shellArg = (value: string): string =>
+  /[\s"'$`]/.test(value) ? `"${value.replace(/["$`]/g, (char) => `\\${char}`)}"` : value;
 
 /** Spec fields that `retrieve` doesn't write, so overwriting the spec with it loses them. */
 const fieldsRetrieveDrops = (spec: CltTestSpec): string[] => [
