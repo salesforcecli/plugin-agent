@@ -26,7 +26,7 @@ Use it to write the suite's name and the agent's API name (`subjectName`) to the
 
 # flags.project-id.summary
 
-ID of the agent you're building in Agentforce Builder that the suite belongs to. Specify instead of --api-name.
+ID of the agent you're building in Agentforce Builder (its AiAuthoringBundleDef ID) that the suite belongs to. Specify instead of --api-name.
 
 # flags.project-id.description
 

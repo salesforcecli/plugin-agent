@@ -14,7 +14,7 @@ API name of the published agent.
 
 # flags.project-id.summary
 
-ID of an agent you're building in Agentforce Builder. Specify instead of --api-name.
+ID of an agent you're building in Agentforce Builder (its AiAuthoringBundleDef ID). Specify instead of --api-name.
 
 # examples
 

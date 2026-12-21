@@ -89,7 +89,11 @@ These fields in %s apply when a suite is created, so this command doesn't change
 
 # info.retrieveAfterAdd
 
-The spec doesn't have the ids of the added test cases. Before you update the suite again, run "agent test conversation retrieve --suite-id %s" to get a spec with them; otherwise the test cases are added again.
+The spec doesn't have the ids of the added test cases. Before you update the suite again, run "%s" to write them to the spec; otherwise the test cases are added again.
+
+# info.retrieveAfterAdd.dropsFields
+
+The retrieved spec doesn't have the spec's %s, so add them back after you retrieve it.
 
 # noResult
 

@@ -164,7 +164,11 @@ export default class AgentTestConversationUpdate extends SfCommand<AgentTestConv
     this.log(messages.getMessage('info.updated', [label, done.added, done.updated, done.deleted]));
     if (done.added > 0) {
       // The spec doesn't have the new test cases' ids, so running it again would add them again.
-      this.log(messages.getMessage('info.retrieveAfterAdd', [suiteId]));
+      this.log(messages.getMessage('info.retrieveAfterAdd', [retrieveCommand(suiteId, flags.spec, spec)]));
+      const dropped = fieldsRetrieveDrops(spec);
+      if (dropped.length > 0) {
+        this.log(messages.getMessage('info.retrieveAfterAdd.dropsFields', [dropped.join(', ')]));
+      }
     }
     if (failed.length > 0) {
       this.warn(messages.getMessage('warn.changesFailed', [failed.length]));
@@ -278,6 +282,31 @@ const ignoredScorersWarning = (diff: CltSuiteDiff, specPath: string): string =>
 const ignoredSuiteFields = (spec: CltTestSpec, suiteId: string, suiteName: string | undefined): string[] => [
   ...(suiteName !== undefined && spec.name !== suiteName && spec.name !== suiteId ? ['name'] : []),
   ...SUITE_FIELDS.filter((field) => spec[field] !== undefined),
+];
+
+/**
+ * The `retrieve` command that writes the suite back to this spec file, with the spec's agent so the retrieved spec
+ * keeps its name and `subjectName`.
+ */
+const retrieveCommand = (suiteId: string, specPath: string, spec: CltTestSpec): string => {
+  const agent = spec.subjectName
+    ? ` --api-name ${shellArg(spec.subjectName)}`
+    : spec.project?.projectId
+    ? ` --project-id ${shellArg(spec.project.projectId)}`
+    : '';
+  return `agent test conversation retrieve --suite-id ${suiteId}${agent} --output-file ${shellArg(
+    specPath
+  )} --force-overwrite`;
+};
+
+/** Quotes a command-line value that has spaces or quotes in it. */
+const shellArg = (value: string): string => (/[\s"'$`\\]/.test(value) ? JSON.stringify(value) : value);
+
+/** Spec fields that `retrieve` doesn't write, so overwriting the spec with it loses them. */
+const fieldsRetrieveDrops = (spec: CltTestSpec): string[] => [
+  ...SUITE_FIELDS.filter((field) => spec[field] !== undefined),
+  ...(spec.project ? ['project'] : []),
+  ...(spec.subjectVersion ? ['subjectVersion'] : []),
 ];
 
 /** Exit code 1 when a test case's `id` isn't in the suite, or repeats an earlier test case's `id`. */

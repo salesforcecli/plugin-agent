@@ -190,9 +190,47 @@ describe('agent test conversation update', () => {
     expect(uxStubs.log.args.flat().join('\n')).to.include('suite 1wbA');
   });
 
-  it('says to retrieve again after adding test cases', async () => {
+  it('says to retrieve again into the same spec after adding test cases', async () => {
     await run('--no-prompt');
-    expect(uxStubs.log.args.flat().join('\n')).to.include('agent test conversation retrieve --suite-id 1wbA');
+    const logged = uxStubs.log.args.flat().join('\n');
+    expect(logged).to.include(
+      `agent test conversation retrieve --suite-id 1wbA --output-file ${specFile} --force-overwrite`
+    );
+    expect(logged).not.to.include('add them back');
+  });
+
+  it("keeps the spec's agent in the retrieve hint, and names the fields retrieve drops", async () => {
+    writeFileSync(specFile, SPEC.replace('testScope', 'subjectName: Order_Agent\nmaxTurns: 8\ntestScope'), 'utf-8');
+    await run('--no-prompt');
+    const logged = uxStubs.log.args.flat().join('\n');
+    expect(logged).to.include('retrieve --suite-id 1wbA --api-name Order_Agent --output-file');
+    expect(logged).to.include("doesn't have the spec's maxTurns, so add them back");
+  });
+
+  it('uses --project-id in the retrieve hint for a draft agent', async () => {
+    writeFileSync(
+      specFile,
+      SPEC.replace('testScope', 'project:\n  projectId: 1bYA\n  projectVersionId: 1bZA\ntestScope'),
+      'utf-8'
+    );
+    await run('--no-prompt');
+    const logged = uxStubs.log.args.flat().join('\n');
+    expect(logged).to.include('retrieve --suite-id 1wbA --project-id 1bYA --output-file');
+    expect(logged).to.include("doesn't have the spec's project, so add them back");
+  });
+
+  it('quotes a spec path with spaces in the retrieve hint', async () => {
+    specFile = join(tmpDir, 'my spec.yaml');
+    writeFileSync(specFile, SPEC, 'utf-8');
+    await run('--no-prompt');
+    expect(uxStubs.log.args.flat().join('\n')).to.include(`--output-file "${specFile}" --force-overwrite`);
+  });
+
+  it("doesn't say to retrieve again when nothing was added", async () => {
+    writeFileSync(specFile, SPEC.replace('  - conversationGoal: Return my order\n', ''), 'utf-8');
+    patchTestCasesStub.resolves({ testSuiteId: '1wbA', results: [RESULTS[0], RESULTS[2]] });
+    await run('--no-prompt');
+    expect(uxStubs.log.args.flat().join('\n')).not.to.include('agent test conversation retrieve');
   });
 
   it('names the suite when the spec names its agent', async () => {
