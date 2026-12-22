@@ -1,3 +1,9 @@
+# [2.6.0](https://github.com/salesforcecli/plugin-agent/compare/2.5.4...2.6.0) (2026-12-22)
+
+### Features
+
+- add agent test conversation list, history, retrieve, update, delete @W-24861402@ ([#537](https://github.com/salesforcecli/plugin-agent/issues/537)) ([ae85478](https://github.com/salesforcecli/plugin-agent/commit/ae854782dcae1db9dbb64cf79cd45dbaf1386d1e)), closes [forcedotcom/agents#424](https://github.com/forcedotcom/agents/issues/424) [#520](https://github.com/salesforcecli/plugin-agent/issues/520) [forcedotcom/agents#424](https://github.com/forcedotcom/agents/issues/424) [#520](https://github.com/salesforcecli/plugin-agent/issues/520) [forcedotcom/agents#424](https://github.com/forcedotcom/agents/issues/424)
+
 ## [2.5.4](https://github.com/salesforcecli/plugin-agent/compare/2.5.3...2.5.4) (2026-12-17)
 
 ## [2.5.3](https://github.com/salesforcecli/plugin-agent/compare/2.5.2...2.5.3) (2026-12-11)
