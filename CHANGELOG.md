@@ -1,3 +1,9 @@
+## [2.6.1](https://github.com/salesforcecli/plugin-agent/compare/2.6.0...2.6.1) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** bump http-cache-semantics from 4.2.0 to 4.3.0 ([#540](https://github.com/salesforcecli/plugin-agent/issues/540)) ([46fab23](https://github.com/salesforcecli/plugin-agent/commit/46fab23ad1587c9da7349ad5f16a1e4f2196b301))
+
 # [2.6.0](https://github.com/salesforcecli/plugin-agent/compare/2.5.4...2.6.0) (2026-12-22)
 
 ### Features
