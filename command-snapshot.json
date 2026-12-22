@@ -474,10 +474,60 @@
   },
   {
     "alias": [],
+    "command": "agent:test:conversation:delete",
+    "flagAliases": [],
+    "flagChars": ["i", "o"],
+    "flags": ["api-version", "flags-dir", "json", "no-prompt", "suite-id", "target-org"],
+    "plugin": "@salesforce/plugin-agent"
+  },
+  {
+    "alias": [],
     "command": "agent:test:conversation:ephemeral",
     "flagAliases": [],
     "flagChars": ["d", "o", "s"],
     "flags": ["api-version", "flags-dir", "json", "output-dir", "result-format", "spec", "target-org"],
+    "plugin": "@salesforce/plugin-agent"
+  },
+  {
+    "alias": [],
+    "command": "agent:test:conversation:history",
+    "flagAliases": [],
+    "flagChars": ["i", "n", "o"],
+    "flags": ["api-name", "api-version", "flags-dir", "json", "limit", "suite-id", "target-org", "version"],
+    "plugin": "@salesforce/plugin-agent"
+  },
+  {
+    "alias": [],
+    "command": "agent:test:conversation:list",
+    "flagAliases": [],
+    "flagChars": ["n", "o"],
+    "flags": ["api-name", "api-version", "flags-dir", "json", "project-id", "target-org"],
+    "plugin": "@salesforce/plugin-agent"
+  },
+  {
+    "alias": [],
+    "command": "agent:test:conversation:retrieve",
+    "flagAliases": [],
+    "flagChars": ["f", "i", "n", "o"],
+    "flags": [
+      "api-name",
+      "api-version",
+      "flags-dir",
+      "force-overwrite",
+      "json",
+      "output-file",
+      "project-id",
+      "suite-id",
+      "target-org"
+    ],
+    "plugin": "@salesforce/plugin-agent"
+  },
+  {
+    "alias": [],
+    "command": "agent:test:conversation:update",
+    "flagAliases": [],
+    "flagChars": ["i", "o", "s"],
+    "flags": ["api-version", "flags-dir", "json", "no-prompt", "preview", "spec", "suite-id", "target-org"],
     "plugin": "@salesforce/plugin-agent"
   },
   {

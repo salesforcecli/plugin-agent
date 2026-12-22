@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/AgentTestConversationHistoryResult",
+  "definitions": {
+    "AgentTestConversationHistoryResult": {
+      "type": "object",
+      "properties": {
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AgentTestConversationHistoryRun"
+          }
+        }
+      },
+      "required": ["runs"],
+      "additionalProperties": false
+    },
+    "AgentTestConversationHistoryRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "testSuiteName": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "testSuiteId": {
+          "type": "string"
+        },
+        "agentVersionId": {
+          "type": "string"
+        },
+        "versionNumber": {
+          "type": "number"
+        },
+        "worksheetId": {
+          "type": "string"
+        },
+        "testType": {
+          "$ref": "#/definitions/AiTestScope"
+        },
+        "startTime": {
+          "type": "string"
+        },
+        "endTime": {
+          "type": "string"
+        },
+        "createdByName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CREATED", "IN_PROGRESS", "SUCCESS", "FAILED", "TERMINATED"]
+        },
+        "statusMessage": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "not": {}
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "properties": {
+            "totalNumberOfTestCases": {
+              "type": "number"
+            },
+            "taskResolutionPassPercent": {
+              "type": "number"
+            },
+            "overallPassPercent": {
+              "type": "number"
+            }
+          },
+          "description": "Successful runs only. Also has one `<scorer>PassPercent` key per scorer, for example `acceptanceCriteriaPassPercent`."
+        }
+      },
+      "required": ["runId", "status"],
+      "description": "A run from the org, with its suite's name when the agent's suite list has it."
+    },
+    "AiTestScope": {
+      "type": "string",
+      "enum": ["TURN_LEVEL", "CONVERSATION_LEVEL"],
+      "description": "Test scope of a saved suite."
+    }
+  }
+}
