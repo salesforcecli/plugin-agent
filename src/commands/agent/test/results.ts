@@ -24,6 +24,9 @@ import { createTestRunner } from '../../../testRunnerFactory.js';
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('@salesforce/plugin-agent', 'agent.test.results');
 
+// Salesforce auth error codes whose messages contain "invalid".
+const AUTH_ERROR_CODES = ['INVALID_SESSION_ID', 'INVALID_AUTH_HEADER'];
+
 export type AgentTestResultsResult = AgentTestResultsResponse | AgentforceStudioTestResultsResponse;
 
 export default class AgentTestResults extends SfCommand<AgentTestResultsResult> {
@@ -73,11 +76,16 @@ export default class AgentTestResults extends SfCommand<AgentTestResultsResult> 
     } catch (error) {
       const wrapped = SfError.wrap(error);
 
+      // Auth failures such as "Session expired or invalid" also say "invalid", but they're API
+      // failures, not a bad job ID. `code` falls back to `name` when the original error has none.
+      const isAuthError = AUTH_ERROR_CODES.includes(wrapped.name) || AUTH_ERROR_CODES.includes(wrapped.code);
+
       // Check for job not found errors
       if (
-        wrapped.message.toLowerCase().includes('not found') ||
-        wrapped.message.toLowerCase().includes('invalid') ||
-        wrapped.code === 'ENOENT'
+        !isAuthError &&
+        (wrapped.message.toLowerCase().includes('not found') ||
+          wrapped.message.toLowerCase().includes('invalid') ||
+          wrapped.code === 'ENOENT')
       ) {
         throw new SfError(`Job ID '${flags['job-id']}' not found or invalid.`, 'JobNotFound', [], 2, wrapped);
       }
