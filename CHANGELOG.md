@@ -1,3 +1,9 @@
+## [2.6.2](https://github.com/salesforcecli/plugin-agent/compare/2.6.1...2.6.2) (2026-12-23)
+
+### Bug Fixes
+
+- report an expired session as a retrieval failure in agent test results @W-25394436@ ([#541](https://github.com/salesforcecli/plugin-agent/issues/541)) ([a8cb89f](https://github.com/salesforcecli/plugin-agent/commit/a8cb89fb944746cc4fbdb8a813b8cbd6591be280)), closes [forcedotcom/cli#3709](https://github.com/forcedotcom/cli/issues/3709)
+
 ## [2.6.1](https://github.com/salesforcecli/plugin-agent/compare/2.6.0...2.6.1) (2026-12-22)
 
 ### Bug Fixes
