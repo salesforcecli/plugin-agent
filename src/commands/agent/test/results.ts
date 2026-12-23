@@ -73,10 +73,13 @@ export default class AgentTestResults extends SfCommand<AgentTestResultsResult> 
     } catch (error) {
       const wrapped = SfError.wrap(error);
 
-      // Check for job not found errors. An expired session ("Session expired or invalid") also
-      // says "invalid", but it's an API failure, not a bad job ID.
+      // An expired session ("Session expired or invalid") also says "invalid", but it's an API
+      // failure, not a bad job ID. `code` falls back to `name` when the original error has none.
+      const isSessionError = wrapped.name === 'INVALID_SESSION_ID' || wrapped.code === 'INVALID_SESSION_ID';
+
+      // Check for job not found errors
       if (
-        wrapped.name !== 'INVALID_SESSION_ID' &&
+        !isSessionError &&
         (wrapped.message.toLowerCase().includes('not found') ||
           wrapped.message.toLowerCase().includes('invalid') ||
           wrapped.code === 'ENOENT')

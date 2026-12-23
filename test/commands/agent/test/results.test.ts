@@ -66,6 +66,11 @@ describe('agent test results', () => {
     expect(err.message).to.include('Session expired or invalid');
   });
 
+  it('reports an expired session carried in `code` as ResultsRetrievalFailed (exit 4)', async () => {
+    resultsStub.rejects(Object.assign(new Error('Session expired or invalid'), { code: 'INVALID_SESSION_ID' }));
+    expect(await expectError(run())).to.include({ name: 'ResultsRetrievalFailed', exitCode: 4 });
+  });
+
   it('reports a job that is not found as JobNotFound (exit 2)', async () => {
     resultsStub.rejects(new Error('Job not found'));
     expect(await expectError(run())).to.include({ name: 'JobNotFound', exitCode: 2 });
