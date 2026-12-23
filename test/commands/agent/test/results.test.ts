@@ -71,6 +71,11 @@ describe('agent test results', () => {
     expect(await expectError(run())).to.include({ name: 'ResultsRetrievalFailed', exitCode: 4 });
   });
 
+  it('reports an invalid auth header as ResultsRetrievalFailed (exit 4), not JobNotFound', async () => {
+    resultsStub.rejects(Object.assign(new Error('Invalid authorization header'), { name: 'INVALID_AUTH_HEADER' }));
+    expect(await expectError(run())).to.include({ name: 'ResultsRetrievalFailed', exitCode: 4 });
+  });
+
   it('reports a job that is not found as JobNotFound (exit 2)', async () => {
     resultsStub.rejects(new Error('Job not found'));
     expect(await expectError(run())).to.include({ name: 'JobNotFound', exitCode: 2 });
