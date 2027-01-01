@@ -1,3 +1,9 @@
+## [2.6.5](https://github.com/salesforcecli/plugin-agent/compare/2.6.4...2.6.5) (2027-01-01)
+
+### Bug Fixes
+
+- **deps:** bump glob from 15.0.3 to 15.0.14 ([#543](https://github.com/salesforcecli/plugin-agent/issues/543)) ([efda3d4](https://github.com/salesforcecli/plugin-agent/commit/efda3d41dcff28a69a30bb63d7dffe1361306a3b)), closes [#675](https://github.com/salesforcecli/plugin-agent/issues/675) [#674](https://github.com/salesforcecli/plugin-agent/issues/674) [#673](https://github.com/salesforcecli/plugin-agent/issues/673) [#675](https://github.com/salesforcecli/plugin-agent/issues/675)
+
 ## [2.6.4](https://github.com/salesforcecli/plugin-agent/compare/2.6.3...2.6.4) (2027-01-01)
 
 ### Bug Fixes
