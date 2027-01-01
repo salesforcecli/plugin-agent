@@ -20,7 +20,7 @@
     "@salesforce/types": "1.8.0",
     "ansis": "^4.5.0",
     "fast-xml-parser": "^5.12.1",
-    "glob": "^15.0.3",
+    "glob": "^15.0.14",
     "ink": "^8.0.0",
     "ink-text-input": "^6.0.0",
     "inquirer-autocomplete-standalone": "^0.8.1",
